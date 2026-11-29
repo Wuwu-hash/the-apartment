@@ -797,17 +797,21 @@ for (let i = 0; i < 6; i++) {
   room.add(s); steam.push(s);
 }
 // sink: an empty ceramic basin sunk into the worktop
-const ceramic = mat('#f6f3ec', { roughness: 0.18 });
-add(room, Box(0.66, 0.02, 0.4), ceramic, -3.55, 0.66, -3.6);
-add(room, Box(0.02, 0.24, 0.4), ceramic, -3.87, 0.77, -3.6); add(room, Box(0.02, 0.24, 0.4), ceramic, -3.23, 0.77, -3.6);
-add(room, Box(0.66, 0.24, 0.02), ceramic, -3.55, 0.77, -3.79); add(room, Box(0.66, 0.24, 0.02), ceramic, -3.55, 0.77, -3.41);
-add(room, Cyl(0.035, 0.035, 0.006, 16), metal, -3.55, 0.673, -3.6);
+const ceramic = new THREE.MeshPhysicalMaterial({ color: '#f7f5f0', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 });   // glazed fireclay
+add(room, RB(0.66, 0.03, 0.4, 0.012), ceramic, -3.55, 0.66, -3.6);
+add(room, RB(0.03, 0.25, 0.4, 0.012), ceramic, -3.87, 0.77, -3.6); add(room, RB(0.03, 0.25, 0.4, 0.012), ceramic, -3.23, 0.77, -3.6);
+add(room, RB(0.66, 0.25, 0.03, 0.012), ceramic, -3.55, 0.77, -3.79); add(room, RB(0.66, 0.25, 0.03, 0.012), ceramic, -3.55, 0.77, -3.41);
+add(room, new THREE.TorusGeometry(0.03, 0.006, 10, 32), chrome, -3.55, 0.677, -3.6).rotation.x = Math.PI / 2;   // drain: chrome ring, dark throat, a little grate
+add(room, Cyl(0.026, 0.026, 0.004, 24), new THREE.MeshStandardMaterial({ color: '#1c1b1e', roughness: 0.6 }), -3.55, 0.676, -3.6);
+[-1, 0, 1].forEach(k => add(room, RB(0.044, 0.003, 0.005, 0.001), chrome, -3.55, 0.679, -3.6 + k * 0.012));
 const dirtyPlate = add(room, Cyl(0.1, 0.07, 0.02), '#e9dccb', -3.68, 0.7, -3.63); dirtyPlate.rotation.z = 0.3;
 add(room, Cyl(0.04, 0.035, 0.08), TOMATO, -3.4, 0.71, -3.52);
-add(room, Cyl(0.03, 0.036, 0.04, 12), metal, -3.55, 0.965, -3.87); add(room, Cyl(0.016, 0.016, 0.24, 10), metal, -3.55, 1.09, -3.87);
-add(room, new THREE.TorusGeometry(0.09, 0.016, 8, 16, Math.PI), metal, -3.55, 1.21, -3.78).rotation.y = Math.PI / 2;
-add(room, Cyl(0.016, 0.016, 0.05, 10), metal, -3.55, 1.185, -3.69);
-add(room, RB(0.02, 0.02, 0.09, 0.008), metal, -3.47, 1.0, -3.85).rotation.y = 0.5;
+add(room, Cyl(0.03, 0.036, 0.04, 24), chrome, -3.55, 0.965, -3.87); add(room, Cyl(0.016, 0.016, 0.24, 20), chrome, -3.55, 1.09, -3.87);
+add(room, new THREE.TorusGeometry(0.09, 0.016, 16, 40, Math.PI), chrome, -3.55, 1.21, -3.78).rotation.y = Math.PI / 2;
+add(room, Cyl(0.016, 0.016, 0.05, 20), chrome, -3.55, 1.185, -3.69); add(room, Cyl(0.018, 0.018, 0.006, 20), chrome, -3.55, 1.158, -3.69);   // spout + aerator
+{ const mix = G(room, -3.55, 1.03, -3.87);                                                       // mixer lever: a hub on the column's side and a slim lever tilted up
+  add(mix, Cyl(0.017, 0.017, 0.035, 20), chrome, 0.03, 0, 0).rotation.z = Math.PI / 2;
+  const lever = add(mix, Cap(0.0055, 0.07), chrome, 0.055, 0.035, 0); lever.rotation.z = -0.45; }
 const water = add(room, Cyl(0.011, 0.013, 0.49, 8), new THREE.MeshBasicMaterial({ color: '#cfeaf7', transparent: true, opacity: 0.75 }), -3.55, 0.915, -3.69);
 water.castShadow = false; water.visible = false;
 hot('Tap', -3.55, 1.1, -3.8, 0.3, 0.42, 0.34, () => { water.visible = !water.visible; });
@@ -824,8 +828,8 @@ add(room, Cyl(0.035, 0.03, 0.12), '#a9b28d', -3.95, 1.0, -3.85); add(room, Cyl(0
 [0, 1, 2, 3].forEach(i => model('teaset', room, { keep: /plate_large_circular_03/, x: -4.49 + i * 0.07, y: 0.955, z: -3.62, pre: [0, 0, Math.PI / 2 - 0.1], scale: 1.1 }));
 // chopping board with veg
 add(room, RB(0.36, 0.025, 0.24, 0.01), WOOD, -3.0, 0.955, -3.5).rotation.y = 0.15;
-model('onion', room, { x: -3.08, y: 0.968, z: -3.52, ry: 0.5, center: true }); model('onion', room, { x: -2.99, y: 0.968, z: -3.43, rz: 1.4, center: true });
-model('lemon', room, { x: -2.92, y: 0.968, z: -3.56, rx: 1.5, ry: 2, center: true });
+model('onion', room, { x: -3.09, y: 0.968, z: -3.5, ry: 0.5, center: true }); model('onion', room, { x: -3.0, y: 0.968, z: -3.57, pre: [0, 0, 1.4], ry: 0.6 });
+model('lemon', room, { x: -2.94, y: 0.968, z: -3.45, pre: [1.5, 0, 0], ry: 2 });
 { const kn = G(room, -2.86, 0.968, -3.43, -0.4);
   const bl = new THREE.Shape(); bl.moveTo(0, 0); bl.lineTo(0.042, 0); bl.quadraticCurveTo(0.044, 0.12, 0.004, 0.19); bl.lineTo(0, 0.19); bl.closePath();
   const bg = new THREE.ExtrudeGeometry(bl, { depth: 0.0018, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0005, bevelSegments: 1 }); bg.rotateX(-Math.PI / 2);
@@ -857,9 +861,32 @@ function plateStack(parent, x, y, z, n, r = 0.11) {
 }
 const bowlGeo = lathe([[0, 0], [0.035, 0], [0.042, 0.006], [0.078, 0.048], [0.072, 0.05], [0.04, 0.014], [0, 0.012]]);
 function bowlStack(parent, x, y, z, colors) { colors.forEach((c, i) => add(parent, bowlGeo, glaze(c), x, y + i * 0.017, z)); }
+const JAR_FILL = {                                         // what each storage jar holds
+  '#8a4b32': { n: 420, size: 0.011, rough: 0.45, core: '#3b2418', seed: 11, colors: ['#4a2a1a', '#5a3420', '#3d2215', '#623a24'],   // roasted coffee beans
+    geo: (() => { const g = new THREE.SphereGeometry(0.0055, 8, 6); g.scale(1, 0.62, 0.78); return g; })() },
+  '#e3c27a': { n: 300, size: 0.016, rough: 0.7, core: '#d6a94e', seed: 23, colors: ['#e9c46a', '#e1b95c', '#efcf7c'],               // penne
+    geo: (() => { const g = new THREE.CylinderGeometry(0.0042, 0.0042, 0.016, 10, 1, true); g.rotateZ(0.35); return g; })() },
+  '#f3ead8': { n: 700, size: 0.006, rough: 0.8, core: '#c2552f', seed: 37, colors: ['#d4673a', '#c85a30', '#dc7444'],               // red lentils
+    geo: (() => { const g = new THREE.SphereGeometry(0.0034, 8, 5); g.scale(1, 0.45, 1); return g; })() },
+};
 function jar(parent, x, y, z, fillColor, fill = 0.7) {    // glass storage jar with a cork lid and a label
   add(parent, lathe([[0, 0], [0.047, 0], [0.05, 0.004], [0.05, 0.125], [0.046, 0.125], [0.046, 0.006], [0, 0.006]]), clearGlass, x, y, z).castShadow = false;
-  add(parent, Cyl(0.043, 0.043, 0.112 * fill, 20), mat(fillColor, { roughness: 0.9 }), x, y + 0.008 + 0.056 * fill, z);
+  const kind = JAR_FILL[fillColor];
+  if (!kind) { add(parent, Cyl(0.043, 0.043, 0.112 * fill, 20), mat(fillColor, { roughness: 0.9 }), x, y + 0.008 + 0.056 * fill, z); }
+  else {                                                     // the jar is actually full of something: hundreds of beans / lentils / pasta, packed in
+    const H = 0.112 * fill;
+    add(parent, Cyl(0.034, 0.034, H * 0.92, 16), mat(kind.core, { roughness: 1 }), x, y + 0.008 + H * 0.46, z).castShadow = false;   // the packed middle you can't see through
+    let s = kind.seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const im = new THREE.InstancedMesh(kind.geo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: kind.rough, side: THREE.DoubleSide }), kind.n);
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    for (let i = 0; i < kind.n; i++) {
+      const a = rnd() * Math.PI * 2, r = 0.026 + Math.sqrt(rnd()) * 0.014, h = rnd() ** 0.8 * (H - kind.size);
+      o.position.set(x + Math.cos(a) * r, y + 0.008 + kind.size / 2 + h, z + Math.sin(a) * r);
+      o.rotation.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3); o.scale.setScalar(0.85 + rnd() * 0.3); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      c.set(kind.colors[Math.floor(rnd() * kind.colors.length)]); im.setColorAt(i, c);
+    }
+    im.castShadow = false; im.receiveShadow = true; parent.add(im);
+  }
   add(parent, Cyl(0.047, 0.043, 0.03, 20), '#b98558', x, y + 0.138, z);
   add(parent, RB(0.05, 0.035, 0.003, 0.001), '#fbf3e6', x, y + 0.06, z + 0.0505).castShadow = false;
 }
@@ -945,7 +972,8 @@ function hung(x) {                                       // a tool hangs from an
   const top = add(g, new THREE.TorusGeometry(0.02, 0.004, 8, 20, Math.PI * 1.15), sm, 0, -0.008, 0); top.rotation.set(0, Math.PI / 2, -0.25);   // hooked over the rail
   const bot = add(g, new THREE.TorusGeometry(0.02, 0.004, 8, 20, Math.PI * 1.15), sm, 0, -0.05, 0); bot.rotation.set(0, Math.PI / 2, Math.PI + 0.25);
   add(g, Cyl(0.004, 0.004, 0.025, 8), sm, 0, -0.029, 0);
-  add(g, new THREE.TorusGeometry(0.009, 0.0035, 6, 16), sm, 0, -0.068, 0);   // ring linked through the hook, in the plane of the handle
+  const twine = add(g, new THREE.TorusGeometry(0.012, 0.0016, 6, 24), new THREE.MeshStandardMaterial({ color: '#a77d55', roughness: 0.95 }), 0, -0.082, 0);   // twine loop over the hook, round the handle
+  twine.scale.y = 1.8; twine.castShadow = false;
   return g;
 }
 function hangModel(x, name, pre, scale, ry = 0) {           // a real tool, turned to hang head down, its top tucked into the hook's ring
@@ -953,7 +981,7 @@ function hangModel(x, name, pre, scale, ry = 0) {           // a real tool, turn
   const m = model(name, g, { pre, scale, ry });
   if (!m) return g;
   g.updateMatrixWorld(true);
-  const top = new THREE.Box3().setFromObject(m).max.y, ring = g.localToWorld(new THREE.Vector3(0, -0.07, 0)).y;
+  const top = new THREE.Box3().setFromObject(m).max.y, ring = g.localToWorld(new THREE.Vector3(0, -0.094, 0)).y;   // handle end tucked into the bottom of the loop
   m.position.y += ring - top;
   return g;
 }
@@ -1293,8 +1321,14 @@ simCloth('tee3', 2.35, F, -1.75, 0.5, { knit: true }); simCloth('tee2', 0.95, 0.
 // ...and escaping the bedroom entirely
 
 softPillow(2.05, P + 0.004, -2.1, '#fffdf8', [0, 0.9, 0.06]);                                       // pillow that ended up on the floor
-// towel thrown over the headboard
-add(room, clothGeo([[3.2, P + 0.6, -3.826], [3.2, P + 0.92, -3.824], [3.2, P + 1.072, -3.835], [3.2, P + 1.09, -3.92], [3.2, P + 1.06, -3.985]], 0.5, [1, 0, 0], { wrinkle: 0.008, freq: 12, seed: 6, segT: 30 }), mat('#7d8fa3', { side: THREE.DoubleSide, ...SURF.terry(2) }));
+// towel thrown over the headboard: draped by a cloth simulation (precomputed) over the headboard and the pillow
+{ const el = document.getElementById('cloth-towel');
+  if (el) { const d = JSON.parse(el.textContent), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.p.map(v => v / 10000), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv.map(v => v / 10000), 2));
+    g.setIndex(d.i); g.computeVertexNormals();
+    const towel = add(room, g, new THREE.MeshPhysicalMaterial({ color: '#7d8fa3', side: THREE.DoubleSide, ...SURF.terry(3), sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color('#c9d6e4') }));
+    towel.receiveShadow = true; } }
 // shoes kicked off, charger cable snaking across the floor
 add(room, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[2.95, P + 0.3, -3.97], [2.98, P + 0.012, -3.8], [2.8, P + 0.012, -3.45], [3.02, P + 0.012, -3.1], [2.8, P + 0.012, -2.9], [2.86, P + 0.012, -2.62]].map(p => new THREE.Vector3(...p))), 40, 0.008, 6), '#2f2a33');
 add(room, RB(0.06, 0.09, 0.03, 0.008), '#fffdf8', 2.95, P + 0.3, -3.975);
@@ -1538,7 +1572,7 @@ const arcPath = new THREE.CurvePath(); {                       // straight pole,
 }
 const brass = mat('#c9a15a', { metalness: 0.75, roughness: 0.3 });
 add(room, new THREE.TubeGeometry(arcPath, 120, 0.026, 10), brass);
-add(room, RB(0.46, 0.14, 0.46, 0.03), mat('#f1ebe2', { roughness: 0.25 }), -4.4, 0.07, 0.3);      // heavy marble base
+add(room, lathe([[0, 0], [0.205, 0], [0.212, 0.008], [0.21, 0.03], [0.19, 0.046], [0.07, 0.062], [0.045, 0.07], [0.03, 0.1], [0, 0.1]], 64), new THREE.MeshPhysicalMaterial({ color: '#c9a15a', metalness: 1, roughness: 0.28, clearcoat: 0.4, clearcoatRoughness: 0.2 }), -4.4, 0, 0.3);   // heavy round brass base, domed, with a collar for the pole
 const LX = -3.62, LZ = 1.12;
 add(room, Cyl(0.05, 0.075, 0.12, 16), brass, LX, 2.56, LZ);                                        // socket joining arm and shade
 add(room, new THREE.SphereGeometry(0.32, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat('#c9a15a', { metalness: 0.75, roughness: 0.3, side: THREE.DoubleSide }), LX, 2.2, LZ);
