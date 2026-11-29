@@ -532,7 +532,7 @@ const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: tr
 let viewIdx = 0;
 const windowPaint = new THREE.MeshPhysicalMaterial({ color: '#f6f1e8', roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.3 });
 const windowGlass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.1, clearcoat: 1, envMapIntensity: 2, depthWrite: false });
-function windowAt(g, w, h, curtain, drop = 0) {
+function windowAt(g, w, h, curtain, drop = 0, sill = 0.16) {
   const pane = new THREE.MeshBasicMaterial({ color: '#ffffff', map: picTex('view-' + (viewIdx++ % 2)) });
   panes.push(pane);
   add(g, Plane(w, h), pane, 0, 0, 0.012).castShadow = false;
@@ -542,7 +542,7 @@ function windowAt(g, w, h, curtain, drop = 0) {
   add(g, RB(w + 0.14, 0.08, 0.1, 0.03), f, 0, h / 2, 0.05); add(g, RB(w + 0.14, 0.08, 0.1, 0.03), f, 0, -h / 2, 0.05);
   add(g, RB(0.08, h, 0.1, 0.03), f, -w / 2, 0, 0.05); add(g, RB(0.08, h, 0.1, 0.03), f, w / 2, 0, 0.05);
   add(g, RB(0.04, h, 0.05, 0.015), f, 0, 0, 0.04); add(g, RB(w, 0.04, 0.05, 0.015), f, 0, 0.08, 0.04);
-  add(g, RB(w + 0.26, 0.05, 0.16, 0.02), f, 0, -h / 2 - 0.065, 0.08);
+  add(g, RB(w + 0.26, 0.05, sill, 0.02), f, 0, -h / 2 - 0.065, sill / 2);
   if (curtain) {
     // long curtains hang in front of the sill down to the floor; short cafe curtains stop above it
     const cm = curtain instanceof THREE.Material ? curtain : mat(curtain, { roughness: 0.95 });
@@ -834,7 +834,7 @@ model('lemon', room, { x: -2.92, y: 0.968, z: -3.56, rx: 1.5, ry: 2, center: tru
 // backsplash + window + shelf + rail
 add(room, Plane(3.05, 0.6), mat('#ffffff', { map: tileTex(15, 3), roughness: 0.3 }), -3.47, 1.24, -3.995);
 const bsL = add(room, Plane(2.0, 0.6), mat('#ffffff', { map: tileTex(10, 3), roughness: 0.3 }), -4.995, 1.24, -2.27); bsL.rotation.y = Math.PI / 2;
-windowAt(bw(-3.85, 2.15), 1.1, 0.95, mat('#9a3550', SURF.linen(2)));
+windowAt(bw(-3.85, 2.15), 1.1, 0.95, mat('#9a3550', SURF.linen(2)), 0, 0.07);
 add(room, RB(1.5, 0.05, 0.3, 0.015), WOOD, -2.35, 2.05, -3.84);
 [-0.6, 0.6].forEach(dx => add(room, RB(0.04, 0.16, 0.24, 0.012), WOOD_DARK, -2.35 + dx, 1.96, -3.87));
 // ---------- crockery, glassware and cutlery ----------
@@ -1029,7 +1029,8 @@ smallPlant(ls, 0.5, 0.025, 0.16, 0.09);
 
 // fridge (tap to open)
 const fridgeEnamel = glossy('#f6ecd9');
-add(room, RB(0.9, 1.84, 0.7, 0.12), fridgeEnamel, -1.45, 0.98, -3.6);
+add(room, RB(0.9, 1.84, 0.7, 0.06), fridgeEnamel, -1.45, 0.98, -3.6);
+add(room, RB(0.86, 0.03, 0.66, 0.005), '#2a2326', -1.45, 1.39, -3.6);   // seam carries round the sides
 [[-1.8, -3.35], [-1.1, -3.35], [-1.8, -3.85], [-1.1, -3.85]].forEach(([x, z]) => add(room, Cyl(0.025, 0.03, 0.06, 12), chrome, x, 0.03, z));
 add(room, Plane(0.78, 1.72), mat('#fffdf7', { emissive: '#fff4d6', emissiveIntensity: 0.4 }), -1.45, 0.97, -3.248);
 [0.5, 0.95, 1.4].forEach(y => add(room, Box(0.78, 0.02, 0.06), '#d9e4ea', -1.45, y, -3.22));
@@ -1041,14 +1042,16 @@ add(room, RB(0.2, 0.09, 0.05, 0.02), '#f1c75b', -1.3, 1.455, -3.22);            
 add(room, RB(0.24, 0.12, 0.05, 0.02), TOMATO, -1.62, 0.57, -3.22); add(room, Sph(0.05, 10, 8), '#e94f37', -1.35, 0.56, -3.22); add(room, Sph(0.05, 10, 8), '#6fa35c', -1.22, 0.56, -3.22);
 [0, 1, 2].forEach(i => add(room, Sph(0.045, 10, 8), ['#f59a3c', '#6fa35c', '#e94f37'][i], -1.68 + i * 0.1, 0.2, -3.22));
 const fridgeDoor = G(room, -1.9, 0, -3.19);                              // hinged on its left edge
-add(fridgeDoor, RB(0.9, 1.84, 0.09, 0.08), fridgeEnamel, 0.45, 0.98, 0.025);
-add(fridgeDoor, RB(0.84, 0.01, 0.02, 0.004), rubber, 0.45, 1.36, 0.07);                              // freezer split
+add(fridgeDoor, RB(0.9, 0.5, 0.09, 0.04), fridgeEnamel, 0.45, 1.65, 0.025);                           // freezer door
+add(fridgeDoor, RB(0.9, 1.32, 0.09, 0.04), fridgeEnamel, 0.45, 0.72, 0.025);                           // fridge door
+add(fridgeDoor, RB(0.88, 0.03, 0.04, 0.005), '#2a2326', 0.45, 1.39, 0.03);                              // dark gap between the doors
+add(fridgeDoor, RB(0.88, 0.05, 0.04, 0.005), brushed, 0.45, 0.045, 0.03);                              // steel kick plate
 add(fridgeDoor, RB(0.86, 1.8, 0.012, 0.01), rubber, 0.45, 0.98, -0.018);                            // door gasket
-[[1.56, 0.22], [0.95, 0.42]].forEach(([y, len]) => {                                                // chrome pull handles on stand-offs
-  add(fridgeDoor, Cap(0.016, len), chrome, 0.8, y, 0.12);
+[[1.62, 0.3], [1.05, 0.5]].forEach(([y, len]) => {                                                // chrome pull handles on stand-offs
+  add(fridgeDoor, Cap(0.018, len), chrome, 0.8, y, 0.125);
   [-1, 1].forEach(s => add(fridgeDoor, Cyl(0.012, 0.012, 0.05, 10), chrome, 0.8, y + s * len / 2, 0.095).rotation.x = Math.PI / 2);
 });
-add(fridgeDoor, RB(0.16, 0.035, 0.006, 0.004), chrome, 0.45, 1.75, 0.072);                          // badge
+add(fridgeDoor, RB(0.16, 0.035, 0.006, 0.004), chrome, 0.45, 1.8, 0.072);                           // badge
 [[TOMATO, 0.3, 1.6], [BUTTER, 0.45, 1.48], [TEAL, 0.2, 1.42], ['#a9b28d', 0.4, 1.7]].forEach(([c, x, y]) => add(fridgeDoor, RB(0.07, 0.07, 0.015, 0.02), c, x, y, 0.066));
 add(fridgeDoor, Plane(0.2, 0.24), '#fffdf5', 0.32, 1.02, 0.063).rotation.z = 0.08;
 let fridgeOpen = false;
@@ -1056,8 +1059,8 @@ hot('Fridge', -1.45, 0.95, -3.14, 0.9, 1.9, 0.14, () => { fridgeOpen = !fridgeOp
 model('box', room, { x: -1.62, y: 1.9, z: -3.65, ry: 0.3, scale: 0.55, center: true });
 smallPlant(room, -1.18, 1.9, -3.72, 0.085);
 // step stool in front of the stove
-const STOOL = { x: -2.45, z: -2.92, h: 0.262 };
-model('stool', room, { x: STOOL.x, z: STOOL.z, ry: 0.3, scale: 0.6, center: true });
+const STOOL = { x: -2.45, z: -2.92, h: 0.35 };
+model('stool', room, { x: STOOL.x, z: STOOL.z, ry: 0.3, scale: [0.85, 0.8, 0.85], center: true });
 // kitchen mat
 const matTex = canvasTex(256, 256, (g, w) => {            // round woven jute mat with a burgundy band
   g.fillStyle = '#c9a56b'; g.fillRect(0, 0, w, w);
@@ -1253,15 +1256,16 @@ add(room, RB(0.08, 0.012, 0.16, 0.006), '#2f2a33', 3.95, P + 0.535, -2.98).rotat
     [-1, 1].forEach(s => add(d, Cyl(0.005, 0.005, 0.022, 8), brassP, s * 0.045, 0, 0.028).rotation.x = Math.PI / 2);
     if (out) { add(d, RB(0.44, 0.12, 0.01, 0.003), wd, 0, 0.0, -0.08); [-1, 1].forEach(s => add(d, RB(0.01, 0.12, 0.08, 0.003), wd, s * 0.215, 0, -0.04)); add(d, RB(0.44, 0.008, 0.09, 0.002), wd, 0, -0.06, -0.04); }
   }); }
-model('alarm', room, { x: 2.68, y: P + 0.518, z: -3.7, ry: -0.5, center: true, dye: { color: '#8e2f45', test: (h, s, l) => s > 0.15 && l > 0.2 } });
+{ const ac = model('alarm', room, { x: 2.68, y: P + 0.518, z: -3.72, ry: -0.5, center: true, dye: { color: '#8e2f45', test: (h, s, l) => s > 0.15 && l > 0.2 } });
+  ac && ac.traverse(o => { if (o.isMesh && o.material && /Glass/i.test(o.material.name)) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.1; o.material.depthWrite = false; o.castShadow = false; } }); }   // see-through glass so the face shows
 { const LB = P + 0.518;                                                                               // bedside lamp: glazed ceramic base, brass neck, linen drum shade
-  add(room, lathe([[0, 0], [0.05, 0], [0.075, 0.04], [0.085, 0.09], [0.07, 0.15], [0.03, 0.19], [0.018, 0.21], [0, 0.21]], 40), glaze('#c9973f'), 2.42, LB, -3.72);
-  add(room, Cyl(0.008, 0.008, 0.1, 10), new THREE.MeshStandardMaterial({ color: '#c9a15a', metalness: 1, roughness: 0.25 }), 2.42, LB + 0.26, -3.72);
-  const shade = add(room, new THREE.CylinderGeometry(0.11, 0.135, 0.17, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#f6ecdc', roughness: 1, side: THREE.DoubleSide, ...SURF.linen(1.2), color: '#f6ecdc', emissive: '#ffcf8a', emissiveIntensity: 0.18 }), 2.42, LB + 0.34, -3.72);
+  add(room, lathe([[0, 0], [0.05, 0], [0.075, 0.04], [0.085, 0.09], [0.07, 0.15], [0.03, 0.19], [0.018, 0.21], [0, 0.21]], 40), glaze('#c9973f'), 2.42, LB, -3.56);
+  add(room, Cyl(0.008, 0.008, 0.1, 10), new THREE.MeshStandardMaterial({ color: '#c9a15a', metalness: 1, roughness: 0.25 }), 2.42, LB + 0.26, -3.56);
+  const shade = add(room, new THREE.CylinderGeometry(0.11, 0.135, 0.17, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#f6ecdc', roughness: 1, side: THREE.DoubleSide, ...SURF.linen(1.2), color: '#f6ecdc', emissive: '#ffcf8a', emissiveIntensity: 0.18 }), 2.42, LB + 0.34, -3.56);
   shade.castShadow = false;
-  [LB + 0.255, LB + 0.425].forEach(y => add(room, new THREE.TorusGeometry(y > LB + 0.3 ? 0.11 : 0.135, 0.003, 6, 40), '#e9dcc6', 2.42, y, -3.72).rotation.x = Math.PI / 2); }
-const nightBulb = add(room, Sph(0.035, 12, 8), glow('#fff3dc', '#ffcf8a', 1.8), 2.42, P + 0.84, -3.72);
-lampSwitch('Bedside lamp', lampLight(room, 2.5, P + 0.85, -3.5, 4, 4), [2.42, P + 0.67, -3.72, 0.26, 0.36, 0.26], nightBulb);
+  [LB + 0.255, LB + 0.425].forEach(y => add(room, new THREE.TorusGeometry(y > LB + 0.3 ? 0.11 : 0.135, 0.003, 6, 40), '#e9dcc6', 2.42, y, -3.56).rotation.x = Math.PI / 2); }
+const nightBulb = add(room, Sph(0.035, 12, 8), glow('#fff3dc', '#ffcf8a', 1.8), 2.42, P + 0.84, -3.56);
+lampSwitch('Bedside lamp', lampLight(room, 2.5, P + 0.85, -3.4, 4, 4), [2.42, P + 0.67, -3.56, 0.26, 0.36, 0.26], nightBulb);
 
 // bedroom chair (kept clear)
 
@@ -1316,7 +1320,7 @@ add(room, clothGeo([[3.2, P + 0.6, -3.826], [3.2, P + 0.92, -3.824], [3.2, P + 1
 add(room, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[2.95, P + 0.3, -3.97], [2.98, P + 0.012, -3.8], [2.8, P + 0.012, -3.45], [3.02, P + 0.012, -3.1], [2.8, P + 0.012, -2.9], [2.86, P + 0.012, -2.62]].map(p => new THREE.Vector3(...p))), 40, 0.008, 6), '#2f2a33');
 add(room, RB(0.06, 0.09, 0.03, 0.008), '#fffdf8', 2.95, P + 0.3, -3.975);
 bookStack(room, 4.7, P, -3.75, 4);
-realBook(room, 4.5, P, -3.35, '#3f4a63', 4, true, 0.9);
+realBook(room, 4.5, P, -3.35, null, 4, true, 0.9);
 // wall: crooked posters + string lights
 const bedWall = bw(3.75, 2.2);
 frame(bedWall, 0.0, 0.25, 0.5, 0.62, 1, -0.04, CREAM);
@@ -1363,16 +1367,16 @@ add(catHead, Sph(0.11, 32, 20), fur, 0.05, 0.035, 0).scale.set(1, 0.92, 1.1);
   const inner = add(catHead, new THREE.ConeGeometry(0.034, 0.062, 16), '#f3b7b0', 0.048, 0.122, s * 0.066); inner.scale.set(0.3, 1, 1); inner.rotation.x = s * 0.35; inner.castShadow = false;
   add(catHead, Sph(0.05, 16, 12), furWhite, 0.108, -0.006, s * 0.042).scale.set(0.9, 0.72, 1);         // cheeks
   [-1, 1].forEach(w => { const wh = add(catHead, Cyl(0.0016, 0.0016, 0.075, 4), '#fffaf0', 0.13, -0.004 + w * 0.01, s * 0.1); wh.rotation.set(Math.PI / 2 - w * 0.12 * s, 0, s * 0.3); wh.castShadow = false; });
-  const mouth = add(catHead, new THREE.TorusGeometry(0.012, 0.0028, 5, 10, Math.PI).rotateZ(Math.PI), '#7a4a35', 0.149, -0.012, s * 0.012); mouth.rotation.y = Math.PI / 2; mouth.castShadow = false;
+  const mouth = add(catHead, new THREE.TorusGeometry(0.014, 0.0032, 5, 10, Math.PI).rotateZ(Math.PI), '#5a3326', 0.158, -0.012, s * 0.014); mouth.rotation.y = Math.PI / 2; mouth.castShadow = false;
 });
 add(catHead, Sph(0.03, 12, 8), furWhite, 0.118, -0.04, 0);                                           // chin
-add(catHead, Sph(0.0105, 12, 10), new THREE.MeshPhysicalMaterial({ color: '#e08a8a', roughness: 0.35, clearcoat: 0.6 }), 0.157, 0.013, 0).scale.set(0.7, 0.6, 1.15);               // nose
+add(catHead, Sph(0.014, 12, 10), new THREE.MeshPhysicalMaterial({ color: '#d9797f', roughness: 0.3, clearcoat: 0.7 }), 0.163, 0.012, 0).scale.set(0.6, 0.6, 1.1);               // nose
 [].forEach(sz => { const m = add(catHead, Cap(0.0055, 0.03), furDark, 0.075, 0.133 - Math.abs(sz) * 0.2, sz); m.rotation.z = -1.05; m.castShadow = false; });   // forehead stripes
 const catEyesShut = [], catEyesOpen = [];
 [-1, 1].forEach(s => {
   const shut = add(catHead, new THREE.TorusGeometry(0.02, 0.0045, 6, 14, Math.PI).rotateZ(Math.PI), '#4a2e1f', 0.146, 0.052, s * 0.048); shut.rotation.y = Math.PI / 2 - s * 0.42; shut.castShadow = false;
-  const open = add(catHead, Sph(0.019, 12, 10), '#6f8f3a', 0.142, 0.048, s * 0.048); open.scale.set(0.6, 1.1, 1); open.visible = false;
-  add(open, Sph(0.011, 8, 6), '#1b1b1f', 0.012, 0, 0).scale.set(0.7, 1.35, 0.45);
+  const open = add(catHead, Sph(0.026, 16, 12), new THREE.MeshPhysicalMaterial({ color: '#8fb04a', roughness: 0.15, clearcoat: 1 }), 0.15, 0.05, s * 0.05); open.scale.set(0.55, 1.15, 1); open.rotation.y = -s * 0.5;
+  add(open, Sph(0.016, 10, 8), '#141417', 0.014, 0, 0).scale.set(0.5, 1.3, 0.55); add(open, Sph(0.005, 6, 5), '#ffffff', 0.02, 0.012, -0.008).castShadow = false;
   catEyesShut.push(shut); catEyesOpen.push(open);
 });
 { // sit the cat on the real seat cushion
@@ -1407,7 +1411,7 @@ const catEyesShut = [], catEyesOpen = [];
   const targets = []; cat.traverse(o => { if (o.isMesh && (o.material === fur || o.material === furDark || o.material === furWhite)) targets.push(o); });
   const onHead = o => { let p = o.parent; while (p) { if (p === catHead) return true; p = p.parent; } return false; };
   targets.forEach(o => {
-    const striped = o.material === fur, len = onHead(o) ? 0.0075 : 0.012;
+    const striped = o.material === fur, len = onHead(o) ? 0.004 : 0.012;
     o.material = coat(o.material, 0, striped, len);
     for (let k = 1; k <= 20; k++) { const sh = new THREE.Mesh(o.geometry, coat(o.material, k / 20, striped, len)); sh.castShadow = false; sh.receiveShadow = true; sh.renderOrder = k; o.add(sh); }
   });
@@ -1573,7 +1577,7 @@ try {
   const bytes = Uint8Array.from(atob(document.getElementById('chef-glb').textContent.trim()), c => c.charCodeAt(0));
   new GLTFLoader().parse(bytes.buffer, '', gltf => {
     const model = gltf.scene;
-    model.scale.setScalar(CHEF_SCALE);
+    model.scale.set(CHEF_SCALE * 0.84, CHEF_SCALE * 1.03, CHEF_SCALE * 0.84);   // slimmer build
     const look = new THREE.MeshStandardMaterial({ map: skinTex, roughness: 0.75 });
     model.traverse(o => { if (o.isMesh) { o.material = look; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     kidInner.add(model);
@@ -1820,7 +1824,7 @@ renderer.setAnimationLoop(() => {
   bulbs.forEach((b, i) => { b.material.emissiveIntensity = (1.6 + (reduceMotion ? 0 : Math.sin(t * 2 + i * 1.3) * 0.6)) * (0.05 + 0.95 * stringLevel); });
   catAwake = Math.max(0, catAwake - dt);
   catHead.rotation.z += ((catAwake > 0 ? 0.26 : -0.1) - catHead.rotation.z) * Math.min(1, dt * 6);
-  catEyesOpen.forEach(o => { o.visible = catAwake > 0.25; }); catEyesShut.forEach(o => { o.visible = catAwake <= 0.25; });
+  catEyesOpen.forEach(o => { o.visible = catAwake > -0.5 || true; }); catEyesShut.forEach(o => { o.visible = false; });
   steamBoost = Math.max(0, steamBoost - dt);
   if (azTarget !== null) {                                   // rotate buttons
     const d = azTarget - controls.getAzimuthalAngle(), step = Math.abs(d) < 0.004 ? d : d * Math.min(1, dt * 7);
