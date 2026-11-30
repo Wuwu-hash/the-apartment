@@ -60,7 +60,7 @@
 <body>
 <div class="title">The Apartment</div>
 <button class="toggle" id="toggle" aria-pressed="false" aria-label="Night mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
-<div class="hint hide" id="hint"></div>
+<div class="hint" id="hint">Unlocking the front door…</div>
 <div class="tip" id="tip"></div>
 
 <!-- Window views: Poly Haven HDRI kloofendal_48d_partly_cloudy (CC0). Paintings and photos: from Poly Haven picture frame models (CC0). Furniture, food and plant models: Poly Haven (CC0, polyhaven.com): wooden_stool_01, electric_stove, cardboard_box_01, wall_clock, throw_pillows_01, Sofa_01, ArmChair_01, Ottoman_01, coffee_table_round_01, dining_chair_02, painted_wooden_chair_01, potted_plant_02, bananas, lemon, food_avocado_01, food_pomegranate_01, food_apple_01, croissant, carrot_cake, yellow_onion, pot_enamel_01, alarm_clock_01, wooden_bowl_01, tea_set_01, book_encyclopedia_set_01, periwinkle_plant, fern_02, planter_pot_clay, vintage_wooden_drawer_01, desk_lamp_arm_01 -->
@@ -73,7 +73,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   // the models are meshopt-compressed
-{ const A = await (await fetch('assets.json')).json();                 // models, textures and cloth data live beside the page
+{ const hintEl = document.getElementById('hint');
+  // loading state: the download is most of the wait, so count it up as it arrives
+  const res = await fetch('assets.json'), total = 8807662;   // assets.json's own size: the server's content-length is the compressed size, so it can't be used
+  let A;
+  if (res.body) {
+    const reader = res.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length;
+      hintEl.textContent = `Unlocking the front door… ${Math.min(99, Math.round(got / total * 100))}%`; }
+    A = JSON.parse(await new Blob(parts).text());
+  } else A = await res.json();
+  hintEl.textContent = 'Unlocking the front door…';                 // models, textures and cloth data live beside the page
   for (const [id, [type, text]] of Object.entries(A)) { const el = document.createElement('script'); el.type = type; el.id = id; el.textContent = text; document.head.appendChild(el); } }
 
 
