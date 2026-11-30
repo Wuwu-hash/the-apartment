@@ -37,7 +37,8 @@
   .hint.hide { opacity: 0; }
   /* ?embed: inside a portfolio card. Card cream behind, no title (the card has a caption), and the
      day/night button bottom-right so the card's own arrow keeps the top-right corner. */
-  body.embed { background: #fbf8f2; }
+  body.embed { background: #fbf8f2 url(poster.webp) center / contain no-repeat; }   /* the still shows while the flat loads */
+  body.embed.ready { background-image: none; }
   body.embed .title { display: none; }
   body.embed .toggle { top: auto; bottom: 12px; right: 12px; }
   body.embed .hint { bottom: 18px; }
@@ -1095,13 +1096,13 @@ add(fridgeDoor, RB(0.84, 0.44, 0.006, 0.02), liner, 0.45, 1.645, -0.002);
   const greenGlass = new THREE.MeshPhysicalMaterial({ color: '#4f7a5a', roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.8 });
   add(d, Cyl(0.03, 0.03, 0.2, 20), greenGlass, 0.45, 0.41, Z); add(d, Cyl(0.013, 0.03, 0.06, 20), greenGlass, 0.45, 0.54, Z); add(d, Cyl(0.014, 0.014, 0.015, 16), brushed, 0.45, 0.575, Z);
   add(d, Cyl(0.03, 0.03, 0.2, 20), greenGlass, 0.53, 0.41, Z); add(d, Cyl(0.013, 0.03, 0.06, 20), greenGlass, 0.53, 0.54, Z); add(d, Cyl(0.014, 0.014, 0.015, 16), brushed, 0.53, 0.575, Z);
-  add(d, Cyl(0.032, 0.032, 0.18, 20), mat('#2b211d', { roughness: 0.3, clearcoat: 1 }), 0.66, 0.4, Z); add(d, Cyl(0.033, 0.033, 0.05, 20), mat('#f3e8d8', { roughness: 0.7 }), 0.66, 0.41, Z);
+  add(d, Cyl(0.032, 0.032, 0.18, 20), mat('#2b211d', { roughness: 0.3 }), 0.66, 0.4, Z); add(d, Cyl(0.033, 0.033, 0.05, 20), mat('#f3e8d8', { roughness: 0.7 }), 0.66, 0.41, Z);
   // middle bin: a row of eggs
   for (let i = 0; i < 6; i++) { const e = add(d, Sph(0.022, 16, 12), mat('#f3e8d8', { roughness: 0.55 }), 0.24 + i * 0.065, 0.75, Z); e.scale.set(1, 1.3, 1); }
   // top bin: butter dish, small jars of chilli crisp and mustard
   add(d, RB(0.16, 0.05, 0.065, 0.012), mat('#ffffff', { roughness: 0.3 }), 0.27, 1.15, Z);
-  add(d, Cyl(0.028, 0.028, 0.07, 18), mat('#9b2b1c', { roughness: 0.35, clearcoat: 1 }), 0.48, 1.16, Z); add(d, Cyl(0.03, 0.03, 0.015, 18), mat('#1d1b1c', { roughness: 0.4 }), 0.48, 1.2, Z);
-  add(d, Cyl(0.028, 0.028, 0.07, 18), mat('#d9a92a', { roughness: 0.35, clearcoat: 1 }), 0.58, 1.16, Z); add(d, Cyl(0.03, 0.03, 0.015, 18), mat('#1d1b1c', { roughness: 0.4 }), 0.58, 1.2, Z); }
+  add(d, Cyl(0.028, 0.028, 0.07, 18), mat('#9b2b1c', { roughness: 0.35 }), 0.48, 1.16, Z); add(d, Cyl(0.03, 0.03, 0.015, 18), mat('#1d1b1c', { roughness: 0.4 }), 0.48, 1.2, Z);
+  add(d, Cyl(0.028, 0.028, 0.07, 18), mat('#d9a92a', { roughness: 0.35 }), 0.58, 1.16, Z); add(d, Cyl(0.03, 0.03, 0.015, 18), mat('#1d1b1c', { roughness: 0.4 }), 0.58, 1.2, Z); }
 [[1.62, 0.3], [1.05, 0.5]].forEach(([y, len]) => {                                                // chrome pull handles on stand-offs
   add(fridgeDoor, Cap(0.018, len), chrome, 0.8, y, 0.145);
   [-1, 1].forEach(s => add(fridgeDoor, Cyl(0.012, 0.012, 0.05, 10), chrome, 0.8, y + s * len / 2, 0.115).rotation.x = Math.PI / 2);
@@ -1655,7 +1656,7 @@ if (location.hash === '#night') { toggle.click(); k = 1; paintSky(1); }   // ope
 // ANIMATION LOOP
 // =========================================================
 hint.textContent = 'Press and drag to move · Pinch to zoom';
-requestAnimationFrame(() => requestAnimationFrame(() => { renderer.domElement.classList.add('ready'); hint.classList.remove('hide'); }));   // the flat fades in once its first frame is drawn
+requestAnimationFrame(() => requestAnimationFrame(() => { renderer.domElement.classList.add('ready'); document.body.classList.add('ready'); hint.classList.remove('hide'); }));   // the flat fades in once its first frame is drawn
 setTimeout(() => hint.classList.add('hide'), 10000);
 
 let skyK = 0;
