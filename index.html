@@ -17,16 +17,16 @@
     color: #5c1628; font-weight: 600; font-size: 15px; letter-spacing: 0.02em;
     pointer-events: none; transition: color 1.2s ease;
   }
-  .title span { display: block; font-weight: 400; opacity: 0.75; font-size: 13px; margin-top: 2px; }
   body.night .title { color: #f3e6ff; }
+  body.night .toggle { background: rgba(40,34,60,0.7); color: #f3e6ff; }
   .toggle {
     position: fixed; top: 20px; right: 24px; z-index: 2;
-    border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px;
+    border: 0; border-radius: 999px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
     background: rgba(255,255,255,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     color: #5c1628; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
     box-shadow: 0 4px 14px rgba(120,70,50,0.15);
   }
-  .toggle:focus-visible { outline: 3px solid #8e2f45; outline-offset: 2px; }
+  .toggle:focus-visible { outline: 3px solid #7a1f35; outline-offset: 2px; }
   .hint {
     position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 2;
     background: rgba(255,255,255,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -35,24 +35,13 @@
     text-align: center; box-sizing: border-box;
   }
   .hint.hide { opacity: 0; }
-  .pad {
-    position: fixed; right: 24px; bottom: 24px; z-index: 2; display: grid; grid-template-columns: 44px 44px; gap: 6px;
-    padding: 6px; border-radius: 18px; background: rgba(255,255,255,0.75);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(90,30,40,0.15);
-  }
-  .pad button {
-    width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #5c1628;
-    font-size: 20px; line-height: 1; cursor: pointer;
-  }
-  .pad button:hover { background: rgba(122,31,53,0.1); }
-  .pad button:focus-visible { outline: 3px solid #8e2f45; outline-offset: 1px; }
   .tip {
     position: fixed; z-index: 3; pointer-events: none; transform: translate(14px, 14px);
     background: #5c1628; color: #fbf3e6; font-size: 12px; padding: 5px 9px; border-radius: 8px;
     opacity: 0; transition: opacity 0.15s ease; white-space: nowrap;
   }
   .tip.show { opacity: 1; }
-  @media (max-width: 640px) { .hint { bottom: 140px; } }
+  
 </style>
 <script type="importmap">
 { "imports": {
@@ -62,13 +51,9 @@
 </script>
 </head>
 <body>
-<div class="title">The Apartment<span>something smells good in here 🍳</span></div>
-<button class="toggle" id="toggle" aria-pressed="false">🌙 Night</button>
+<div class="title">The Apartment</div>
+<button class="toggle" id="toggle" aria-pressed="false" aria-label="Night mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
 <div class="hint hide" id="hint"></div>
-<div class="pad" role="group" aria-label="View controls">
-  <button id="rotL" aria-label="Rotate left" title="Rotate left">↺</button><button id="rotR" aria-label="Rotate right" title="Rotate right">↻</button>
-  <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
-</div>
 <div class="tip" id="tip"></div>
 
 <!-- Character: "Mage" from the KayKit Adventurers pack by Kay Lousberg (CC0, kaylousberg.com), with the props removed and the outfit recoloured; embedded so the file works offline -->
@@ -394,7 +379,7 @@ const woodTex = canvasTex(512, 512, (g, w, h) => {
 }, 3, 2.4);
 const checkTex = canvasTex(128, 128, (g, w) => {
   g.fillStyle = '#fdf4e6'; g.fillRect(0, 0, w, w);
-  g.fillStyle = '#86283d'; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2);
+  g.fillStyle = '#651a2c'; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2);
   g.strokeStyle = '#e9dcc8'; g.lineWidth = 2;
   g.strokeRect(0, 0, w / 2, w / 2); g.strokeRect(w / 2, w / 2, w / 2, w / 2);
   g.strokeRect(w / 2, 0, w / 2, w / 2); g.strokeRect(0, w / 2, w / 2, w / 2);
@@ -413,7 +398,7 @@ const windowpane = (color, rx, ry) => canvasTex(64, 64, (g, w) => {
   g.strokeStyle = color; g.globalAlpha = 0.75; g.lineWidth = 3; g.strokeRect(0, 0, w, w);
 }, rx, ry);
 const quiltTex = canvasTex(128, 128, (g, w) => {          // plain washed-linen duvet
-  g.fillStyle = '#7a1f35'; g.fillRect(0, 0, w, w);
+  g.fillStyle = '#651a2c'; g.fillRect(0, 0, w, w);
   for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > 0.5 ? `rgba(255,210,215,${0.03 + rnd() * 0.05})` : `rgba(40,0,12,${0.05 + rnd() * 0.07})`; if (rnd() > 0.5) g.fillRect(rnd() * w, rnd() * w, 8 + rnd() * 22, 1); else g.fillRect(rnd() * w, rnd() * w, 1, 8 + rnd() * 22); }
 }, 3, 3);
 const stripes = (color, rx, ry) => canvasTex(64, 64, (g, w) => {   // soft knitted bands
@@ -431,8 +416,8 @@ const screenTex = canvasTex(512, 300, (g, w, h) => {           // a tiny design 
   g.fillStyle = '#2f2a45'; g.fillRect(0, 0, 70, h);
   ['#6f7d58', '#ffd27a', '#9fe3a8', '#7d8fa3'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(35, 40 + i * 44, 12, 0, 7); g.fill(); });
   const card = (x, y, cw, ch, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, cw, ch, 12); g.fill(); };
-  card(92, 24, 190, 110, '#ffffff'); card(298, 24, 190, 110, '#8e2f45'); card(92, 150, 396, 126, '#ffffff');
-  g.fillStyle = '#8e2f45'; [50, 80, 40, 96, 64, 84, 56].forEach((v, i) => g.fillRect(116 + i * 50, 262 - v, 26, v));
+  card(92, 24, 190, 110, '#ffffff'); card(298, 24, 190, 110, '#651a2c'); card(92, 150, 396, 126, '#ffffff');
+  g.fillStyle = '#651a2c'; [50, 80, 40, 96, 64, 84, 56].forEach((v, i) => g.fillRect(116 + i * 50, 262 - v, 26, v));
   g.fillStyle = '#ecd9d2'; g.fillRect(110, 46, 110, 12); g.fillRect(110, 70, 70, 12);
   g.fillStyle = '#ffffff'; g.fillRect(316, 46, 110, 12); g.fillRect(316, 70, 70, 12);
 });
@@ -444,14 +429,14 @@ const codeTex = canvasTex(256, 170, (g, w, h) => {
 const artTex = kind => canvasTex(256, 320, (g, w, h) => {
   if (kind === 0) {
     g.fillStyle = '#ffe3c2'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#8e2f45'; g.beginPath(); g.arc(w / 2, 130, 56, 0, 7); g.fill();
+    g.fillStyle = '#651a2c'; g.beginPath(); g.arc(w / 2, 130, 56, 0, 7); g.fill();
     g.fillStyle = '#8c9a72'; g.beginPath(); g.ellipse(70, h, 170, 120, 0, 0, 7); g.fill();
     g.fillStyle = '#6f7d58'; g.beginPath(); g.ellipse(220, h + 20, 150, 110, 0, 0, 7); g.fill();
   } else if (kind === 1) {
     g.fillStyle = '#fdf6ea'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#7d8fa3'; g.fillRect(30, 40, 110, 150);
     g.fillStyle = '#d3a652'; g.beginPath(); g.arc(160, 190, 62, 0, 7); g.fill();
-    g.fillStyle = '#8e2f45'; g.fillRect(60, 220, 150, 44);
+    g.fillStyle = '#651a2c'; g.fillRect(60, 220, 150, 44);
   } else if (kind === 2) {
     g.fillStyle = '#e6f1e0'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#4f8a5b'; g.lineWidth = 7; g.lineCap = 'round';
@@ -467,7 +452,7 @@ const artTex = kind => canvasTex(256, 320, (g, w, h) => {
     g.fillText('COOK', w / 2, 232); g.fillText('EAT · NAP', w / 2, 276);
   } else {
     g.fillStyle = '#e4d6c1'; g.fillRect(0, 0, w, h);
-    ['#8e2f45', '#d3a652', '#8c9a72', '#7d8fa3'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 16; g.beginPath(); g.arc(w / 2, 330, 250 - i * 44, Math.PI, 0); g.stroke(); });
+    ['#651a2c', '#d3a652', '#8c9a72', '#7d8fa3'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 16; g.beginPath(); g.arc(w / 2, 330, 250 - i * 44, Math.PI, 0); g.stroke(); });
   }
 });
 const clockTex = canvasTex(256, 256, (g, w) => {
@@ -476,9 +461,9 @@ const clockTex = canvasTex(256, 256, (g, w) => {
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(128 + Math.sin(a) * 100, 128 - Math.cos(a) * 100, i % 3 ? 5 : 9, 0, 7); g.fill(); }
 });
 
-const WOOD = '#b98558', WOOD_DARK = '#8f5d3c', CREAM = '#fbf3e6', BURG = '#7a1f35', BLUSH = '#dccbb4',
-      SAGE = BURG, SAGE_DARK = '#671a2d',                       // kitchen cabinets
-      TOMATO = '#8e2f45', BUTTER = '#d3a652', PERI = '#8c9a72', LILAC = BLUSH, TEAL = '#7d8fa3';   // accent, ochre, olive, blush, dusty blue
+const WOOD = '#b98558', WOOD_DARK = '#8f5d3c', CREAM = '#fbf3e6', BURG = '#651a2c', BLUSH = '#dccbb4',
+      SAGE = BURG, SAGE_DARK = '#651a2c',                       // kitchen cabinets
+      TOMATO = '#651a2c', BUTTER = '#d3a652', PERI = '#8c9a72', LILAC = BLUSH, TEAL = '#c9b48f';   // accent, ochre, olive, blush, oat
 realFor = c => {                                               // which palette colours are which material
   if (c === WOOD || c === WOOD_DARK || c === '#e9c9a8') return SURF.wood();
   if (c === BURG || c === SAGE_DARK) return SURF.paint();      // painted kitchen cabinets
@@ -487,7 +472,7 @@ realFor = c => {                                               // which palette 
   return null;
 };
 const metal = mat('#c9c9d1', { metalness: 0.8, roughness: 0.25 });
-const BOOKS = ['#8e2f45', '#7d8fa3', '#d3a652', '#8c9a72', '#b9a08f', '#6f7d58', '#f3e7d6', '#3f4a63'];
+const BOOKS = ['#651a2c', '#c9b48f', '#d3a652', '#8c9a72', '#b9a08f', '#6f7d58', '#f3e7d6', '#5c1628'];
 const GREENS = ['#3f7a4b', '#4c8a55', '#356b42', '#5d9a5f'];
 
 // =========================================================
@@ -500,7 +485,7 @@ const ground = new THREE.Mesh(Plane(80, 80), new THREE.ShadowMaterial({ opacity:
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.5; ground.receiveShadow = true;
 scene.add(ground);
 
-add(room, RB(10.9, 0.5, 8.9, 0.14), '#6d1b30', -0.2, -0.251, -0.2);                 // chunky base
+add(room, RB(10.9, 0.5, 8.9, 0.14), '#651a2c', -0.2, -0.251, -0.2);                 // chunky base
 const floorM = add(room, Plane(10, 8), new THREE.MeshStandardMaterial({ color: '#ffe0bd', map: realTex('floor', 3.2, 2.56, true), normalMap: realTex('floor_n', 3.2, 2.56), normalScale: nScale(0.8), roughness: 0.48 }), 0, 0.002, 0);
 floorM.rotation.x = -Math.PI / 2;
 const kFloor = add(room, Plane(4.05, 3.1), mat('#ffffff', { map: checkTex, roughness: 0.22, normalMap: realTex('plaster_n', 3, 2), normalScale: nScale(0.15) }), -2.975, 0.004, -2.45);
@@ -512,7 +497,7 @@ add(room, new THREE.BoxGeometry(0.3, 3.2, 8.0), '#e4d2bf', -5.15, 1.6, 0);      
 // share exactly the same square and neither pokes past the other; each overhangs its open end by 0.05.
 { const capMat = (rot) => { const m = realTex('wood', rot ? 1 : 9, rot ? 9 : 1, true), n = realTex('wood_n', rot ? 1 : 9, rot ? 9 : 1);
     if (rot) { m.rotation = n.rotation = Math.PI / 2; }
-    return new THREE.MeshPhysicalMaterial({ color: '#8c2740', map: m, normalMap: n, normalScale: nScale(0.45), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 }); };
+    return new THREE.MeshPhysicalMaterial({ color: '#76223a', map: m, normalMap: n, normalScale: nScale(0.45), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 }); };
   const x0 = -5.37, x1 = 5.05, z0 = -4.37, z1 = 4.05;
   const back = add(room, RB(x1 - x0, 0.16, 0.44, 0.07), capMat(false), (x0 + x1) / 2, 3.26, -4.15);
   const left = add(room, RB(0.44, 0.16, z1 - z0, 0.07), capMat(true), -5.15, 3.26, (z0 + z1) / 2);
@@ -562,7 +547,7 @@ const gilt = new THREE.MeshStandardMaterial({ color: '#c9a15a', metalness: 0.85,
 function frame(g, x, y, w, h, kind, tilt = 0, color = WOOD) {      // kind 0-1: oil paintings in gilt frames, 2-3: photographs with a white mount
   const f = G(g, x, y, 0.03); f.rotation.z = tilt;
   const art = picTex('art-' + (kind % 4)), photo = kind % 4 >= 2;
-  const fm = photo ? new THREE.MeshStandardMaterial({ color: color === TOMATO ? '#6e1d31' : '#1f1c1e', roughness: 0.45 }) : gilt, bw2 = photo ? 0.025 : 0.055;
+  const fm = photo ? new THREE.MeshStandardMaterial({ color: color === TOMATO ? '#651a2c' : '#1f1c1e', roughness: 0.45 }) : gilt, bw2 = photo ? 0.025 : 0.055;
   [-1, 1].forEach(s => { add(f, RB(w, bw2, 0.045, 0.01), fm, 0, s * (h / 2 - bw2 / 2), 0); add(f, RB(bw2, h, 0.045, 0.01), fm, s * (w / 2 - bw2 / 2), 0, 0); });
   if (!photo) [-1, 1].forEach(s => { add(f, RB(w - 2 * bw2 + 0.02, 0.012, 0.03, 0.004), gilt, 0, s * (h / 2 - bw2 - 0.004), 0.005); add(f, RB(0.012, h - 2 * bw2 + 0.02, 0.03, 0.004), gilt, s * (w / 2 - bw2 - 0.004), 0, 0.005); });
   add(f, Plane(w - 2 * bw2, h - 2 * bw2), new THREE.MeshStandardMaterial({ color: '#fbf8f2', roughness: 0.9 }), 0, 0, -0.012);   // backing / mount board
@@ -583,10 +568,11 @@ function booksRow(parent, x0, y, z, n, depth = 0.18) {
 function bookStack(parent, x, y, z, n) {                   // a stack of real books
   let h = y;
   for (let i = 0; i < n; i++) {
-    const b = realBook(parent, x, h, z, [null, '#7f2a3f', '#5f6b48', '#3f4a63', '#b98a4a'][i % 5], i * 2 + 1, true, (rnd() - 0.5) * 0.6);
+    const b = realBook(parent, x, h, z, [null, '#651a2c', '#5f6b48', '#d9c7a7', '#b98a4a'][i % 5], i * 2 + 1, true, (rnd() - 0.5) * 0.6);
     if (!b) return;
     b.updateMatrixWorld(true); h += new THREE.Box3().setFromObject(b).getSize(new THREE.Vector3()).y * (parent.scale ? 1 / parent.getWorldScale(new THREE.Vector3()).y : 1);
   }
+  return h;                                                   // the top of the stack, for anything set on it
 }
 // ---------- plants with real stems, petioles and leaves ----------
 function leafGeo(len, wid, droop) {
@@ -725,7 +711,7 @@ const tube = (pts, r, seg = 20) => new THREE.TubeGeometry(new THREE.CatmullRomCu
 function chair(x, z, ry, color) {                       // real chairs: tufted leather at the table, a painted one in the bedroom
   const g = G(room, x, 0, z, ry);
   if (color === BLUSH) model('paintedchair', g, { scale: 1.12, dye: { color: '#efe4d0', test: (h, s, l) => l > 0.45 } });
-  else model('diningchair', g, { scale: 1.15, dye: { color: '#93384f', test: (h, s, l) => l > 0.07 } });
+  else model('diningchair', g, { scale: 1.15, dye: { color: '#7a1f35', test: (h, s, l) => l > 0.07 } });
   return g;
 }
 
@@ -751,7 +737,7 @@ const stone = new THREE.MeshPhysicalMaterial({ color: '#f4ede2', roughness: 0.22
 const worktop = add(room, new THREE.ExtrudeGeometry(ctShape, { depth: 0.06, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), stone, -3.45, 0.875, -3.6);
 worktop.rotation.x = -Math.PI / 2;
 add(room, new THREE.ExtrudeGeometry(ctShape2, { depth: 0.06, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), stone, -3.45, 0.875, -3.6).rotation.x = -Math.PI / 2;
-const lacquer = new THREE.MeshPhysicalMaterial({ color: '#7d2036', roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25, normalMap: realTex('paint_n', 1.5), normalScale: nScale(0.25) });
+const lacquer = new THREE.MeshPhysicalMaterial({ color: '#651a2c', roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25, normalMap: realTex('paint_n', 1.5), normalScale: nScale(0.25) });
 const brassKnob = new THREE.MeshStandardMaterial({ color: '#c9a15a', metalness: 1, roughness: 0.25 });
 function shakerDoor(x, y, z, w, h, ry = 0, drawer = false) {     // a real shaker door: frame, recessed panel, brass knob
   const g = G(room, x, y, z, ry);
@@ -785,7 +771,7 @@ function stewPot(x, y, z, r, h) {                 // a real hollow pot with stew
   }
   [-1, 1].forEach(s => add(g, RB(0.06, 0.022, 0.07, 0.01), enamel, s * (r + 0.022), h * 0.86, 0));
 }
-model('enamelpot', room, { x: -2.55, y: 0.944, z: -3.73, ry: 0.4, scale: 1.0, center: true, dye: { color: '#b4394f', test: (h, s, l) => l < 0.5 } });   // the stew, lid on, simmering
+model('enamelpot', room, { x: -2.55, y: 0.944, z: -3.73, ry: 0.4, scale: 1.0, center: true, dye: { color: '#651a2c', test: (h, s, l) => l < 0.5 } });   // the stew, lid on, simmering
 add(room, potGeo(0.12, 0.04, 0.008), new THREE.MeshStandardMaterial({ color: '#2a2a2e', roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide }), -2.27, 0.945, -3.5);
 add(room, RB(0.028, 0.02, 0.22, 0.008), blackPlastic, -2.27, 0.98, -3.29);
 const eggW = add(room, Sph(0.075, 16, 10), '#ffffff', -2.27, 0.962, -3.5); eggW.scale.set(1, 0.12, 0.85);
@@ -840,7 +826,7 @@ model('lemon', room, { x: -2.94, y: 0.968, z: -3.45, pre: [1.5, 0, 0], ry: 2 });
 // backsplash + window + shelf + rail
 add(room, Plane(3.05, 0.6), mat('#ffffff', { map: tileTex(15, 3), roughness: 0.3 }), -3.47, 1.24, -3.995);
 const bsL = add(room, Plane(2.0, 0.6), mat('#ffffff', { map: tileTex(10, 3), roughness: 0.3 }), -4.995, 1.24, -2.27); bsL.rotation.y = Math.PI / 2;
-windowAt(bw(-3.85, 2.15), 1.1, 0.95, mat('#9a3550', SURF.linen(2)), 0, 0.07);
+windowAt(bw(-3.85, 2.15), 1.1, 0.95, mat('#651a2c', SURF.linen(2)), 0, 0.07);
 add(room, RB(1.5, 0.05, 0.3, 0.015), WOOD, -2.35, 2.05, -3.84);
 [-0.6, 0.6].forEach(dx => add(room, RB(0.04, 0.16, 0.24, 0.012), WOOD_DARK, -2.35 + dx, 1.96, -3.87));
 // ---------- crockery, glassware and cutlery ----------
@@ -961,7 +947,7 @@ const onTable = g => g.rotateX(-Math.PI / 2);             // lay it flat, busine
   [-1, 1].forEach(s => add(cass, RB(0.05, 0.02, 0.06, 0.009), yel, s * 0.15, 0.085, 0));
   mug(room, -2.62, sy, sz, TOMATO, 0.5); mug(room, -2.5, sy, sz + 0.03, '#f6efe2', 0.9); mug(room, -2.38, sy, sz, PERI, 0.3);
   jar(room, -2.2, sy, sz, '#e3c27a', 0.8); jar(room, -2.08, sy, sz, '#8a4b32', 0.55); jar(room, -1.96, sy, sz, '#f3ead8', 0.7);
-  ['#7f2a3f', null, '#3f4a63'].forEach((c, i) => { const b = realBook(room, -1.84 + i * 0.035, sy, sz, c, i * 3, false, Math.PI / 2); if (b && i === 2) { b.rotation.z = -0.2; b.position.x += 0.04; } });
+  ['#651a2c', null, '#3f4a63'].forEach((c, i) => { const b = realBook(room, -1.84 + i * 0.035, sy, sz, c, i * 3, false, Math.PI / 2); if (b && i === 2) { b.rotation.z = -0.2; b.position.x += 0.04; } });
 }
 // utensil rail: brackets, S-hooks and real wooden and brass tools
 add(room, Cyl(0.011, 0.011, 1.08, 10), metal, -2.54, 1.72, -3.9).rotation.z = Math.PI / 2;               // ends short of the fridge
@@ -1127,7 +1113,7 @@ model('stool', room, { x: STOOL.x, z: STOOL.z, ry: 0.3, scale: [0.85, 0.8, 0.85]
 const matTex = canvasTex(256, 256, (g, w) => {            // round woven jute mat with a burgundy band
   g.fillStyle = '#c9a56b'; g.fillRect(0, 0, w, w);
   for (let r = 6; r < 128; r += 6) { g.strokeStyle = r % 12 ? 'rgba(120,85,45,0.35)' : 'rgba(255,240,210,0.25)'; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
-  g.strokeStyle = '#8a2238'; g.lineWidth = 12; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke();
+  g.strokeStyle = '#651a2c'; g.lineWidth = 12; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke();
   g.strokeStyle = '#f3e7d6'; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 94, 0, 7); g.stroke();
 });
 const kmat = add(room, new THREE.CircleGeometry(0.62, 64), mat('#ffffff', { map: matTex, roughness: 1, normalMap: realTex('terry_n', 3), normalScale: nScale(1.2) }), -3.25, 0.007, -2.7);
@@ -1177,7 +1163,7 @@ add(room, Plane(0.94, 0.53), screenMat, 0.3, 1.31, -3.772);
 const screens = [screenTex, canvasTex(512, 300, (g, w, h) => {              // mobile app screens
   g.fillStyle = '#f3e7dc'; g.fillRect(0, 0, w, h);
   [0, 1, 2].forEach(i => { const x = 70 + i * 135; g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x, 30, 105, 240, 16); g.fill();
-    g.fillStyle = ['#8e2f45', '#d3a652', '#8c9a72'][i]; g.beginPath(); g.roundRect(x + 10, 44, 85, 70, 10); g.fill();
+    g.fillStyle = ['#651a2c', '#d3a652', '#8c9a72'][i]; g.beginPath(); g.roundRect(x + 10, 44, 85, 70, 10); g.fill();
     g.fillStyle = '#e9dccb'; [0, 1, 2, 3].forEach(r => g.fillRect(x + 10, 130 + r * 26, 85 - r * 12, 12));
     g.fillStyle = '#5c1628'; g.beginPath(); g.roundRect(x + 10, 238, 85, 20, 10); g.fill(); });
 }), canvasTex(512, 300, (g, w, h) => {                                       // tonight's recipe
@@ -1248,7 +1234,7 @@ const dchair = G(room, 0.3, 0, -2.6, Math.PI + 0.35);     // ergonomic mesh offi
 const COVER = (h, s, l) => l < 0.55;                       // dye the covers, keep the pages
 [1.9, 2.5].forEach((y, row) => {
   add(room, RB(2.1, 0.05, 0.3, 0.015), WOOD, 0.3, y, -3.83);
-  const sets = row === 0 ? [[-0.3, null], [0.3, '#7f2a3f']] : [[-0.02, '#5f6b48'], [0.56, '#3f4a63']];
+  const sets = row === 0 ? [[-0.3, null], [0.3, '#651a2c']] : [[-0.02, '#5f6b48'], [0.56, '#3f4a63']];
   sets.forEach(([sx, c]) => model('books', room, { x: sx, y: y + 0.025, z: -3.83, scale: [0.98, 1.05, 1.1], center: true, dye: c ? { color: c, test: COVER } : null }));
   if (row === 0) { bookStack(room, 0.98, y + 0.025, -3.83, 3); smallPlant(room, -0.68, y + 0.025, -3.83, 0.075); model('trailing', room, { x: -0.68, y: y + 0.09, z: -3.8, rz: Math.PI / 2 - 0.35, ry: 0.2, scale: 0.36, center: true }); }
   else { smallPlant(room, 1.15, y + 0.025, -3.83, 0.085); model('trailing', room, { x: 1.15, y: y + 0.1, z: -3.8, rz: Math.PI / 2 - 0.35, ry: 2.9, scale: 0.4, center: true }); bookStack(room, -0.55, y + 0.025, -3.83, 2); }
@@ -1271,9 +1257,9 @@ const P = 0.22;
 { const rugTex = canvasTex(512, 352, (g, w, h) => {                                             // flat-woven cotton rug: cream field, burgundy borders, ochre stitches
     g.fillStyle = '#efe3cf'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(120,90,60,${0.03 + 0.04 * ((y * 7) % 5) / 5})`; g.fillRect(0, y, w, 1); }
-    g.fillStyle = '#8a2238'; g.fillRect(18, 18, w - 36, 16); g.fillRect(18, h - 34, w - 36, 16); g.fillRect(18, 18, 16, h - 36); g.fillRect(w - 34, 18, 16, h - 36);
+    g.fillStyle = '#651a2c'; g.fillRect(18, 18, w - 36, 16); g.fillRect(18, h - 34, w - 36, 16); g.fillRect(18, 18, 16, h - 36); g.fillRect(w - 34, 18, 16, h - 36);
     g.fillStyle = '#d3a652'; for (let x = 50; x < w - 50; x += 22) { g.fillRect(x, 46, 10, 4); g.fillRect(x, h - 50, 10, 4); }
-    g.strokeStyle = '#8a2238'; g.lineWidth = 3; g.strokeRect(60, 70, w - 120, h - 140);
+    g.strokeStyle = '#651a2c'; g.lineWidth = 3; g.strokeRect(60, 70, w - 120, h - 140);
     g.fillStyle = '#5f6b48'; [[w / 2, h / 2]].forEach(([cx, cy]) => { g.beginPath(); g.moveTo(cx - 40, cy); g.lineTo(cx, cy - 28); g.lineTo(cx + 40, cy); g.lineTo(cx, cy + 28); g.closePath(); g.fill(); });
   });
   const rg = G(room, 2.72, P + 0.004, -1.78, 0.12);
@@ -1286,7 +1272,7 @@ const P = 0.22;
 add(room, RB(1.7, 0.3, 2.2, 0.05), WOOD, 3.75, P + 0.17, -2.82);
 add(room, RB(1.78, 1.0, 0.14, 0.07), WOOD, 3.75, P + 0.55, -3.92);
 add(room, RB(1.6, 0.2, 2.1, 0.08), '#fffaf3', 3.75, P + 0.42, -2.82);
-const quilt = mat('#8a2a40', { side: THREE.DoubleSide, ...SURF.linen(2.2) });
+const quilt = mat('#651a2c', { side: THREE.DoubleSide, ...SURF.linen(2.2) });
 // duvet: draped by a cloth simulation over the real mattress, turned down at the top, sliding off the foot to the floor
 { const d = JSON.parse(document.getElementById('cloth-duvet').textContent);
   const n0 = d.p.length / 3, pos = new Float32Array(d.p.map(v => v / 10000)), uv = d.uv.map(v => v / 10000);
@@ -1299,7 +1285,7 @@ const quilt = mat('#8a2a40', { side: THREE.DoubleSide, ...SURF.linen(2.2) });
   for (let j = d.nx - 2; j >= 0; j--) ring.push((d.nz - 1) * d.nx + j); for (let i = d.nz - 2; i > 0; i--) ring.push(i * d.nx);
   for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; I2.push(a, b + n0, b, a, a + n0, b + n0); }   // puffy side band
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U2, 2)); g.setIndex(I2); g.computeVertexNormals();
-  const duvetMat = new THREE.MeshPhysicalMaterial({ color: '#8a2a40', roughness: 0.85, side: THREE.DoubleSide, normalMap: realTex('linen_n', 1), normalScale: nScale(0.8), sheen: 0.35, sheenColor: new THREE.Color('#a8485c'), sheenRoughness: 0.6 });
+  const duvetMat = new THREE.MeshPhysicalMaterial({ color: '#651a2c', roughness: 0.85, side: THREE.DoubleSide, normalMap: realTex('linen_n', 1), normalScale: nScale(0.8), sheen: 0.35, sheenColor: new THREE.Color('#651a2c'), sheenRoughness: 0.6 });
   duvetMat.normalMap = duvetMat.normalMap.clone(); duvetMat.normalMap.repeat.set(14, 12); duvetMat.normalMap.needsUpdate = true;
   const dv = add(room, g, duvetMat, 0, P, 0); dv.receiveShadow = true;
 }
@@ -1307,7 +1293,7 @@ const softPillow = (x, y, z, c, r) => {                                  // the 
   const m = model('pillows', room, { keep: /pillow02/, flat: true, x, y, z, rx: r[0], ry: r[1], rz: r[2], scale: 1.05 });
   if (m) { const cover = new THREE.MeshStandardMaterial({ color: c, ...SURF.linen(2.5), roughness: 0.95 }); m.traverse(o => { if (o.isMesh) o.material = cover; }); }
   return m; };
-softPillow(3.4, P + 0.505, -3.55, '#fffdf8', [-0.3, 0.12, 0]); softPillow(4.12, P + 0.505, -3.5, '#c9714f', [-0.25, -0.15, 0.04]);   // resting on the mattress, leaning on the headboard
+softPillow(3.4, P + 0.505, -3.55, '#fffdf8', [-0.3, 0.12, 0]); softPillow(4.12, P + 0.505, -3.5, BUTTER, [-0.25, -0.15, 0.04]);   // resting on the mattress, leaning on the headboard
 [-1, 1].forEach(s => { const pg = add(room, RB(0.2, 0.012, 0.28, 0.005), '#fffdf5', 3.45 + s * 0.1, P + 0.54, -2.98); pg.rotation.set(0, 0.3, s * -0.18); });   // open book
 add(room, RB(0.08, 0.012, 0.16, 0.006), '#2f2a33', 3.95, P + 0.535, -2.98).rotation.y = -0.5;
 // nightstand with a drawer that never closes
@@ -1322,7 +1308,7 @@ add(room, RB(0.08, 0.012, 0.16, 0.006), '#2f2a33', 3.95, P + 0.535, -2.98).rotat
     [-1, 1].forEach(s => add(d, Cyl(0.005, 0.005, 0.022, 8), brassP, s * 0.045, 0, 0.028).rotation.x = Math.PI / 2);
     if (out) { add(d, RB(0.44, 0.12, 0.01, 0.003), wd, 0, 0.0, -0.08); [-1, 1].forEach(s => add(d, RB(0.01, 0.12, 0.08, 0.003), wd, s * 0.215, 0, -0.04)); add(d, RB(0.44, 0.008, 0.09, 0.002), wd, 0, -0.06, -0.04); }
   }); }
-{ const ac = model('alarm', room, { x: 2.68, y: P + 0.518, z: -3.72, ry: -0.5, center: true, dye: { color: '#8e2f45', test: (h, s, l) => s > 0.15 && l > 0.2 } });
+{ const ac = model('alarm', room, { x: 2.68, y: P + 0.518, z: -3.72, ry: -0.5, center: true, dye: { color: '#651a2c', test: (h, s, l) => s > 0.15 && l > 0.2 } });
   ac && ac.traverse(o => { if (o.isMesh && o.material && /Glass/i.test(o.material.name)) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.1; o.material.depthWrite = false; o.castShadow = false; } }); }   // see-through glass so the face shows
 { const LB = P + 0.518;                                                                               // bedside lamp: glazed ceramic base, brass neck, linen drum shade
   add(room, lathe([[0, 0], [0.05, 0], [0.075, 0.04], [0.085, 0.09], [0.07, 0.15], [0.03, 0.19], [0.018, 0.21], [0, 0.21]], 40), glaze('#c9973f'), 2.42, LB, -3.56);
@@ -1386,7 +1372,7 @@ softPillow(2.05, P + 0.004, -2.1, '#fffdf8', [0, 0.9, 0.06]);                   
     g.setAttribute('position', new THREE.Float32BufferAttribute(d.p.map(v => v / 10000), 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv.map(v => v / 10000), 2));
     g.setIndex(d.i); g.computeVertexNormals();
-    const towel = add(room, g, new THREE.MeshPhysicalMaterial({ color: '#7d8fa3', side: THREE.DoubleSide, ...SURF.terry(3), sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color('#c9d6e4') }));
+    const towel = add(room, g, new THREE.MeshPhysicalMaterial({ color: '#e3d3b6', side: THREE.DoubleSide, ...SURF.terry(3), sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color('#c9d6e4') }));
     towel.receiveShadow = true; } }
 // shoes kicked off, charger cable snaking across the floor
 add(room, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[2.95, P + 0.3, -3.97], [2.98, P + 0.012, -3.8], [2.8, P + 0.012, -3.45], [3.02, P + 0.012, -3.1], [2.8, P + 0.012, -2.9], [2.86, P + 0.012, -2.62]].map(p => new THREE.Vector3(...p))), 40, 0.008, 6), '#2f2a33');
@@ -1416,100 +1402,27 @@ const rug = add(room, RB(3.5, 0.01, 2.4, 0.004), '#f8ead8', 3.05, 0.005, 2.0);
 const rugTop = add(room, Plane(3.5, 2.4), mat('#ffffff', { map: rugTex, roughness: 1, normalMap: realTex('terry_n', 6, 4), normalScale: nScale(0.9) }), 3.05, 0.0105, 2.0); rugTop.rotation.x = -Math.PI / 2;
 // sofa
 const sofa = G(room, 3.2, 0, 0.3);
-const sofaModel = model('sofa', sofa, { scale: 1.5, dye: { color: '#8a2238', test: FABRIC } });
-// cat loafing on the sofa (tap to wake): body, haunches, shoulders, tucked paws, a real face, tabby markings
-const GINGER = '#e39a4f', GINGER_DARK = '#bf6f2c', FUR_WHITE = '#fff4e6';
-const furMat = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 1, sheen: 1, sheenColor: new THREE.Color(c).lerp(new THREE.Color('#fff2dc'), 0.55), sheenRoughness: 0.45, normalMap: realTex('velvet_n', 3), normalScale: nScale(1.6) });
-const fur = furMat(GINGER), furDark = furMat(GINGER_DARK), furWhite = furMat(FUR_WHITE);
-const cat = G(sofa, -0.3, 0.535, 0.2, -0.85);                                                       // sits on the seat cushion
-const catBody = add(cat, Sph(0.2, 40, 24), fur, 0, 0.125, 0); catBody.scale.set(1.3, 0.64, 0.92);
-[-1, 1].forEach(s => add(cat, Sph(0.15, 28, 18), fur, -0.13, 0.112, s * 0.075).scale.set(1.05, 0.76, 0.8));   // haunches
-add(cat, Sph(0.12, 24, 16), fur, 0.15, 0.13, 0).scale.set(1, 0.95, 1.15);                           // shoulders
-add(cat, Sph(0.085, 20, 14), furWhite, 0.218, 0.085, 0).scale.set(0.8, 0.95, 1);                    // white bib
-[-1, 1].forEach(s => { const paw = add(cat, Cap(0.03, 0.07), fur, 0.245, 0.032, s * 0.055); paw.rotation.z = Math.PI / 2;      // front paws tucked forward
-  add(cat, Sph(0.032, 14, 10), furWhite, 0.292, 0.032, s * 0.055).scale.set(1, 0.85, 1.05); });
-
-const tailPts = [[-0.25, 0.06, 0.02], [-0.3, 0.045, 0.13], [-0.2, 0.034, 0.225], [-0.02, 0.03, 0.245], [0.12, 0.03, 0.205]];
-add(cat, tube(tailPts, 0.027, 24), fur); add(cat, Sph(0.027, 14, 10), furDark, ...tailPts[4]);
-
-const catHead = G(cat, 0.2, 0.2, 0); catHead.rotation.z = -0.1;                                      // pivots at the neck, nodding as it sleeps
-add(catHead, Sph(0.11, 32, 20), fur, 0.05, 0.035, 0).scale.set(1, 0.92, 1.1);
-[-1, 1].forEach(s => {
-  const ear = add(catHead, new THREE.ConeGeometry(0.05, 0.085, 20), fur, 0.035, 0.128, s * 0.066); ear.scale.set(0.45, 1, 1); ear.rotation.x = s * 0.35;
-  const inner = add(catHead, new THREE.ConeGeometry(0.034, 0.062, 16), '#f3b7b0', 0.048, 0.122, s * 0.066); inner.scale.set(0.3, 1, 1); inner.rotation.x = s * 0.35; inner.castShadow = false;
-  add(catHead, Sph(0.05, 16, 12), furWhite, 0.108, -0.006, s * 0.042).scale.set(0.9, 0.72, 1);         // cheeks
-  [-1, 1].forEach(w => { const wh = add(catHead, Cyl(0.0016, 0.0016, 0.075, 4), '#fffaf0', 0.13, -0.004 + w * 0.01, s * 0.1); wh.rotation.set(Math.PI / 2 - w * 0.12 * s, 0, s * 0.3); wh.castShadow = false; });
-});
-add(catHead, Sph(0.03, 12, 8), furWhite, 0.118, -0.04, 0);                                           // chin
-{ const lip = new THREE.MeshStandardMaterial({ color: '#4a2a20', roughness: 0.6 });                // a soft, content smile under the nose
-  const smile = add(catHead, new THREE.TorusGeometry(0.036, 0.0034, 6, 24, Math.PI * 0.42).rotateZ(Math.PI * 1.29), lip, 0.155, 0.012, 0); smile.rotation.y = Math.PI / 2; smile.castShadow = false;
-  const philtrum = add(catHead, Cyl(0.0026, 0.0026, 0.02, 6), lip, 0.16, -0.006, 0); philtrum.castShadow = false; }
-add(catHead, Sph(0.014, 12, 10), new THREE.MeshPhysicalMaterial({ color: '#d9797f', roughness: 0.3, clearcoat: 0.7 }), 0.163, 0.012, 0).scale.set(0.6, 0.6, 1.1);               // nose
-[].forEach(sz => { const m = add(catHead, Cap(0.0055, 0.03), furDark, 0.075, 0.133 - Math.abs(sz) * 0.2, sz); m.rotation.z = -1.05; m.castShadow = false; });   // forehead stripes
-const catEyesShut = [], catEyesOpen = [];
-[-1, 1].forEach(s => {
-  const shut = add(catHead, new THREE.TorusGeometry(0.02, 0.0045, 6, 14, Math.PI).rotateZ(Math.PI), '#4a2e1f', 0.146, 0.052, s * 0.048); shut.rotation.y = Math.PI / 2 - s * 0.42; shut.castShadow = false;
-  const open = G(catHead, 0.15, 0.056, s * 0.05, -s * 0.45);                                         // set into the face, turned with its curve
-  const iris = add(open, Sph(0.022, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#d39a2c', roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 }), 0, 0, 0); iris.scale.set(0.34, 1.0, 1.25); iris.castShadow = false;   // warm amber
-  const pupil = add(open, Sph(0.022, 14, 10), new THREE.MeshStandardMaterial({ color: '#16120f', roughness: 0.4 }), 0.0055, 0, 0); pupil.scale.set(0.1, 0.62, 0.36); pupil.castShadow = false;   // upright slit
-  const spark = add(open, Sph(0.0042, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 0.0075, 0.008, -s * 0.006); spark.castShadow = false;   // catchlight
-  catEyesShut.push(shut); catEyesOpen.push(open);
-});
-{ // sit the cat on the real seat cushion
-  room.updateMatrixWorld(true);
-  const wp = cat.getWorldPosition(new THREE.Vector3());
-  const hit = sofaModel && new THREE.Raycaster(wp.clone().setY(4), new THREE.Vector3(0, -1, 0)).intersectObject(sofaModel, true)[0];
-  if (hit) cat.position.y += hit.point.y - wp.y;
-}
-{ // fur: 14 shells of strands grown out along the normals, tabby stripes in the coat, darker roots
-  const strand = canvasTex(128, 128, g => { const im = g.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() ** 0.7 * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
-  strand.colorSpace = THREE.NoColorSpace; strand.magFilter = THREE.NearestFilter;
-  cat.updateMatrixWorld(true);
-  const catInv = new THREE.Matrix4().copy(cat.matrixWorld).invert(), catScale = cat.getWorldScale(new THREE.Vector3()).x;
-  const coat = (base, h, striped, len = 0.013) => {
-    const m = new THREE.MeshStandardMaterial({ color: base.color, roughness: 1 });
-    if (h > 0) { m.alphaMap = strand; m.alphaTest = 0.2 + 0.75 * h; m.alphaMap.repeat.set(14, 14); }
-    m.onBeforeCompile = sh => {
-      sh.uniforms.uH = { value: h }; sh.uniforms.uLen = { value: len / catScale }; sh.uniforms.uInv = { value: catInv }; sh.uniforms.uStripe = { value: striped ? 1 : 0 };
-      sh.vertexShader = 'uniform float uH; uniform float uLen; uniform mat4 uInv; varying vec3 vCat;\n' + sh.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * uLen * uH / length(modelMatrix[0].xyz); transformed.y -= uLen * uH * uH * 0.35;')
-        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vCat = (uInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = 'uniform float uH; uniform float uStripe; varying vec3 vCat;\n' + sh.fragmentShader
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          float band = smoothstep(0.25, 0.75, sin(vCat.x * 62.0 + sin(vCat.z * 24.0) * 2.2 + vCat.y * 18.0));
-          float top = smoothstep(0.07, 0.16, vCat.y) * uStripe * smoothstep(0.27, 0.2, vCat.x);
-          diffuseColor.rgb *= mix(1.0, 0.68, band * top);
-          diffuseColor.rgb *= 0.62 + 0.38 * uH + 0.08 * (1.0 - uH);`);
-    };
-    m.customProgramCacheKey = () => 'catfur' + (h > 0 ? 'a' : 'b');
-    return m;
-  };
-  const targets = []; cat.traverse(o => { if (o.isMesh && (o.material === fur || o.material === furDark || o.material === furWhite)) targets.push(o); });
-  const onHead = o => { let p = o.parent; while (p) { if (p === catHead) return true; p = p.parent; } return false; };
-  targets.forEach(o => {
-    const striped = o.material === fur, len = onHead(o) ? 0.004 : 0.012;
-    o.material = coat(o.material, 0, striped, len);
-    for (let k = 1; k <= 20; k++) { const sh = new THREE.Mesh(o.geometry, coat(o.material, k / 20, striped, len)); sh.castShadow = false; sh.receiveShadow = true; sh.renderOrder = k; o.add(sh); }
-  });
-}
-let catAwake = 0;
-hot('Cat', 3.0, 0.82, 0.42, 0.66, 0.42, 0.5, () => { catAwake = 3.2; pop(heartTex, 3.05, 1.15, 0.4, 0.26); pop(meowTex, 3.3, 1.25, 0.45, 0.42); });
+const sofaModel = model('sofa', sofa, { scale: 1.5, dye: { color: '#7a1f35', test: FABRIC } });
 // coffee table
 model('coffee', room, { x: 3.05, z: 1.95, scale: 0.92 });
-bookStack(room, 2.8, 0.45, 2.05, 3);
-add(room, Cyl(0.045, 0.04, 0.09), TOMATO, 2.8, 0.635, 2.05);
+{ const top = bookStack(room, 2.8, 0.45, 2.05, 3) ?? 0.59;            // an amber glass jar candle resting on the books
+  const jc = G(room, 2.8, top, 2.05);
+  add(jc, Cyl(0.042, 0.04, 0.085, 28), new THREE.MeshPhysicalMaterial({ color: '#b5793a', roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.75 }), 0, 0.0425, 0);
+  add(jc, Cyl(0.037, 0.037, 0.06, 28), mat('#f4ead8', { roughness: 0.7 }), 0, 0.032, 0);
+  add(jc, Cyl(0.0015, 0.0015, 0.014, 6), '#2a2326', 0, 0.069, 0); }
 { const vase = model('vase2', room, { x: 3.3, y: 0.445, z: 1.8, scale: 0.5, center: true });         // wide white ceramic vase (Poly Haven)
   const top = vase ? new THREE.Box3().setFromObject(vase).max.y : 0.6;
   const bunch = model('gazania', room, { x: 3.3, y: top - 0.05, z: 1.8, scale: 1, keep: /gazania_g/ });   // a bunch of real gazania daisies (Poly Haven)
   if (bunch) { const h = new THREE.Box3().setFromObject(bunch).getSize(new THREE.Vector3()).y; bunch.scale.setScalar(0.32 / h); } }
 add(room, Cyl(0.05, 0.05, 0.1, 16), '#fff3e0', 3.15, 0.5, 2.3);
-const flame = add(room, Sph(0.016, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffcf6b' }), 3.15, 0.575, 2.3); flame.castShadow = false;
+add(room, Cyl(0.0018, 0.0018, 0.016, 6), '#2a2326', 3.15, 0.558, 2.3);
+const flame = add(room, Sph(0.011, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffcf6b' }), 3.15, 0.574, 2.3); flame.castShadow = false;
 add(room, RB(0.06, 0.02, 0.18, 0.008), '#2f2a33', 3.45, 0.46, 2.2).rotation.y = 0.5;
 // armchair
 const arm = G(room, 1.0, 0, 2.1, Math.PI / 2 - 0.25);
-model('armchair', arm, { scale: 1.15, dye: { color: '#c9973f', test: FABRIC } });
+model('armchair', arm, { scale: 1.15, dye: { color: BUTTER, test: FABRIC } });
 // pouf, floor lamp, big plant
-model('ottoman', room, { x: 4.5, z: 3.1, ry: 0.4, scale: 0.78, dye: { color: '#6e1d31', test: () => true } });
+model('ottoman', room, { x: 4.5, z: 3.1, ry: 0.4, scale: 0.78, dye: { color: '#7a1f35', test: () => true } });
 add(room, Cyl(0.2, 0.22, 0.03), '#2f2a33', 4.7, 0.015, 0.45); add(room, Cyl(0.018, 0.018, 1.75, 8), '#2f2a33', 4.7, 0.9, 0.45);
 const floorShade = add(room, new THREE.CylinderGeometry(0.18, 0.3, 0.34, 28, 1, true), mat(CREAM, { side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: 0.5 }), 4.7, 1.82, 0.45);
 const floorBulb = add(room, Sph(0.07, 12, 8), glow('#fff3dc', '#ffcf8a', 2.4), 4.7, 1.78, 0.45); floorBulb.castShadow = false;
@@ -1522,7 +1435,7 @@ const walnut = mat(WOOD_DARK, SURF.wood());
 add(room, RB(0.46, 0.08, 0.36, 0.012), walnut, 2.6, 0.6, 3.72);                                      // walnut plinth
 add(room, Cyl(0.16, 0.16, 0.02, 48), brushed, 2.57, 0.65, 3.72);                                    // aluminium platter
 const grooves = canvasTex(256, 256, g => { g.fillStyle = '#111'; g.fillRect(0, 0, 256, 256); for (let r = 40; r < 128; r += 2) { g.strokeStyle = `rgba(255,255,255,${0.04 + (r % 7) * 0.006})`; g.lineWidth = 1; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
-  g.fillStyle = '#8e2f45'; g.beginPath(); g.arc(128, 128, 38, 0, 7); g.fill(); g.fillStyle = '#f3e7d6'; g.font = 'bold 14px Georgia'; g.textAlign = 'center'; g.fillText('SIDE A', 128, 124); g.fillStyle = '#111'; g.beginPath(); g.arc(128, 128, 3, 0, 7); g.fill(); });
+  g.fillStyle = '#651a2c'; g.beginPath(); g.arc(128, 128, 38, 0, 7); g.fill(); g.fillStyle = '#f3e7d6'; g.font = 'bold 14px Georgia'; g.textAlign = 'center'; g.fillText('SIDE A', 128, 124); g.fillStyle = '#111'; g.beginPath(); g.arc(128, 128, 3, 0, 7); g.fill(); });
 const record = add(room, Cyl(0.15, 0.15, 0.004, 64), new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: grooves, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.2 }), 2.57, 0.662, 3.72);
 add(room, Cyl(0.004, 0.004, 0.02, 8), chrome, 2.57, 0.67, 3.72);                                    // spindle
 [[2.8, 3.86], [2.8, 3.84]].slice(0, 1).forEach(([x, z]) => add(room, Cyl(0.012, 0.012, 0.01, 16), chrome, x, 0.645, z).rotation.x = Math.PI / 2);   // speed knob
@@ -1555,7 +1468,7 @@ add(room, RB(0.24, 0.36, 0.22, 0.012), walnut, 3.75, 0.74, 3.72);               
   driver(0.095, 0.022, false);                                                                      // tweeter
 }
 const sleeveArt = i => canvasTex(128, 128, g => {                                                   // record sleeves with album art
-  const pal = [['#8e2f45', '#f3e7d6', '#d3a652'], ['#2f3b4f', '#e8d6b9', '#c0583f'], ['#d3a652', '#5c1628', '#f6efe2'], ['#5f6b48', '#f3e7d6', '#8e2f45'], ['#f3e7d6', '#1d1b20', '#8e2f45'], ['#c0583f', '#f6efe2', '#2f3b4f']][i];
+  const pal = [['#651a2c', '#f3e7d6', '#d3a652'], ['#2f3b4f', '#e8d6b9', '#c0583f'], ['#d3a652', '#5c1628', '#f6efe2'], ['#5f6b48', '#f3e7d6', '#651a2c'], ['#f3e7d6', '#1d1b20', '#651a2c'], ['#c0583f', '#f6efe2', '#2f3b4f']][i];
   g.fillStyle = pal[0]; g.fillRect(0, 0, 128, 128); g.fillStyle = pal[1];
   if (i % 3 === 0) { g.beginPath(); g.arc(64, 64, 34, 0, 7); g.fill(); g.fillStyle = pal[2]; g.beginPath(); g.arc(64, 64, 12, 0, 7); g.fill(); }
   else if (i % 3 === 1) { for (let k = 0; k < 5; k++) g.fillRect(14, 20 + k * 20, 100 - k * 14, 8); g.fillStyle = pal[2]; g.fillRect(14, 104, 30, 10); }
@@ -1637,12 +1550,17 @@ frame(gal, -0.42, 0.12, 0.66, 0.54, 0, 0, WOOD); frame(gal, 0.22, 0.2, 0.42, 0.5
 hangingPlanter(-4.5, 3.0, 3.66, 0.8, 'left', TOMATO);
 leafyPlant(room, -4.2, 3.3, 0.8, TOMATO);
 // entry corner: shoes + doormat by the open side
-{ const coir = canvasTex(256, 160, (g, w, h) => {
-    g.fillStyle = '#b8894f'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { const x = (i * 97) % w, y = (i * 61 + (i >> 3)) % h; g.fillStyle = ['#a77a43', '#c99c60', '#8f6738', '#d4aa6e'][i % 4]; g.fillRect(x, y, 2, 3); }
-    g.strokeStyle = '#4a3322'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16);
+{ const coir = canvasTex(512, 320, (g, w, h) => {                 // coir bristles, brushed one way, with a hand-set "hello"
+    g.fillStyle = '#c39a62'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14000; i++) { const x = rnd() * w, y = rnd() * h; g.fillStyle = ['#b08550', '#d2ab72', '#a4794a', '#ddb87f', '#9b7044'][i % 5]; g.fillRect(x, y, 1.5, 3 + rnd() * 4); }
+    g.fillStyle = 'rgba(70,40,25,0.08)'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2);      // tufted rows
+    g.font = '600 112px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(92,22,40,0.88)'; g.fillText('hello', w / 2, h / 2 + 6);
   });
-  add(room, RB(0.8, 0.022, 0.5, 0.006), new THREE.MeshStandardMaterial({ map: coir, roughness: 1, normalMap: realTex('terry_n', 4), normalScale: nScale(1.6) }), 0.2, 0.011, 3.6).rotation.y = 0.05; }
+  const mt = G(room, 0.2, 0, 3.6, 0.05);
+  add(mt, RB(0.86, 0.016, 0.56, 0.03), mat('#1f1c1e', { roughness: 0.85 }), 0, 0.008, 0);                                   // rubber tray
+  const top = add(mt, RB(0.8, 0.026, 0.5, 0.008), new THREE.MeshStandardMaterial({ map: coir, roughness: 1, normalMap: realTex('terry_n', 5, 3), normalScale: nScale(2.2) }), 0, 0.017, 0);
+  }
 
 
 const heartTex = canvasTex(128, 128, g => {
@@ -1652,7 +1570,7 @@ const heartTex = canvasTex(128, 128, g => {
 });
 const glyphTex = (txt, color, font = 'bold 84px sans-serif') => canvasTex(256, 128, g => { g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 68); });
 const noteTex = [canvasTex(128, 128, g => { g.fillStyle = '#5c1628'; g.font = 'bold 96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 64, 68); }),
-                 canvasTex(128, 128, g => { g.fillStyle = '#8e2f45'; g.font = 'bold 96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♫', 64, 68); })];
+                 canvasTex(128, 128, g => { g.fillStyle = '#651a2c'; g.font = 'bold 96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♫', 64, 68); })];
 const meowTex = glyphTex('meow', '#5c1628', 'italic bold 64px Georgia, serif');
 const floaters = [];
 function pop(tex, x, y, z, size = 0.34) {
@@ -1682,7 +1600,7 @@ el.addEventListener('pointerdown', e => {
 });
 el.addEventListener('pointerup', e => {
   touchPts.delete(e.pointerId);
-  if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {     // a tap, not a drag: open the fridge, pet the cat...
+  if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {     // a tap, not a drag: open the fridge, play a record...
     const h = pickHot(e); if (h) h.userData.onTap();
   }
   downAt = null;
@@ -1710,21 +1628,19 @@ document.addEventListener('gesturechange', e => { e.preventDefault(); if (!touch
 document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 const AZ_MIN = 0.06, AZ_MAX = Math.PI / 2 - 0.06;
 const turn = d => { userTookOver = true; azTarget = THREE.MathUtils.clamp((azTarget ?? controls.getAzimuthalAngle()) + d, AZ_MIN, AZ_MAX); };
-document.getElementById('rotL').addEventListener('click', () => turn(-0.4));
-document.getElementById('rotR').addEventListener('click', () => turn(0.4));
-document.getElementById('zoomIn').addEventListener('click', () => zoomAt(innerWidth / 2, innerHeight / 2, camera.zoom * 1.35));
-document.getElementById('zoomOut').addEventListener('click', () => zoomAt(innerWidth / 2, innerHeight / 2, camera.zoom / 1.35));
 
 // =========================================================
 // DAY / NIGHT
 // =========================================================
 let night = false, k = 0;
+const MOON_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>', SUN_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
 const C = s => new THREE.Color(s);
 const hemiDay = C('#fff6ee'), hemiNight = C('#8c9bff'), paneDay = C('#ffffff'), paneNight = C('#1c2240');
 toggle.addEventListener('click', () => {
   night = !night;
   document.body.classList.toggle('night', night);
-  toggle.textContent = night ? '☀️ Day' : '🌙 Night';
+  toggle.innerHTML = night ? SUN_ICON : MOON_ICON;
+  toggle.setAttribute('aria-label', night ? 'Day mode' : 'Night mode');
   toggle.setAttribute('aria-pressed', String(night));
 });
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1773,7 +1689,6 @@ renderer.setAnimationLoop(() => {
   clockHands.forEach(([o, h]) => o.rotation.z = o.userData.r0 + h.rotation.z);
   if (!reduceMotion) {
     swayers.forEach((p, i) => { p.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.035; p.rotation.x = Math.cos(t * 0.7 + i) * 0.025; });
-    catBody.scale.y = 0.64 + Math.sin(t * 2) * 0.014;
     flame.scale.y = 1.8 + Math.sin(t * 9) * 0.3;
     
   }
@@ -1795,9 +1710,6 @@ renderer.setAnimationLoop(() => {
   }
   stringLevel += ((stringOn ? 1 : 0) - stringLevel) * Math.min(1, dt * 8);
   bulbs.forEach((b, i) => { b.material.emissiveIntensity = (1.6 + (reduceMotion ? 0 : Math.sin(t * 2 + i * 1.3) * 0.6)) * (0.05 + 0.95 * stringLevel); });
-  catAwake = Math.max(0, catAwake - dt);
-  catHead.rotation.z += ((catAwake > 0 ? 0.26 : -0.1) - catHead.rotation.z) * Math.min(1, dt * 6);
-  catEyesOpen.forEach(o => { o.visible = catAwake > -0.5 || true; }); catEyesShut.forEach(o => { o.visible = false; });
   steamBoost = Math.max(0, steamBoost - dt);
   if (azTarget !== null) {                                   // rotate buttons
     const d = azTarget - controls.getAzimuthalAngle(), step = Math.abs(d) < 0.004 ? d : d * Math.min(1, dt * 7);
