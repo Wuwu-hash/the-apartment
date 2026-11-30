@@ -35,6 +35,12 @@
     text-align: center; box-sizing: border-box;
   }
   .hint.hide { opacity: 0; }
+  /* ?embed: inside a portfolio card. Card cream behind, no title (the card has a caption), and the
+     day/night button bottom-right so the card's own arrow keeps the top-right corner. */
+  body.embed { background: #fbf8f2; }
+  body.embed .title { display: none; }
+  body.embed .toggle { top: auto; bottom: 12px; right: 12px; }
+  body.embed .hint { bottom: 18px; }
   .tip {
     position: fixed; z-index: 3; pointer-events: none; transform: translate(14px, 14px);
     background: #5c1628; color: #fbf3e6; font-size: 12px; padding: 5px 9px; border-radius: 8px;
@@ -56,7 +62,6 @@
 <div class="hint hide" id="hint"></div>
 <div class="tip" id="tip"></div>
 
-<!-- Character: "Mage" from the KayKit Adventurers pack by Kay Lousberg (CC0, kaylousberg.com), with the props removed and the outfit recoloured; embedded so the file works offline -->
 <!-- Window views: Poly Haven HDRI kloofendal_48d_partly_cloudy (CC0). Paintings and photos: from Poly Haven picture frame models (CC0). Furniture, food and plant models: Poly Haven (CC0, polyhaven.com): wooden_stool_01, electric_stove, cardboard_box_01, wall_clock, throw_pillows_01, Sofa_01, ArmChair_01, Ottoman_01, coffee_table_round_01, dining_chair_02, painted_wooden_chair_01, potted_plant_02, bananas, lemon, food_avocado_01, food_pomegranate_01, food_apple_01, croissant, carrot_cake, yellow_onion, pot_enamel_01, alarm_clock_01, wooden_bowl_01, tea_set_01, book_encyclopedia_set_01, periwinkle_plant, fern_02, planter_pot_clay, vintage_wooden_drawer_01, desk_lamp_arm_01 -->
 <!-- Surface textures: Poly Haven (CC0, polyhaven.com): laminate_floor_02, okoume_veneer, white_maple_veneer, white_plaster_02, rough_linen, velour_velvet, terry_cloth -->
 <script type="module">
@@ -71,6 +76,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   
   for (const [id, [type, text]] of Object.entries(A)) { const el = document.createElement('script'); el.type = type; el.id = id; el.textContent = text; document.head.appendChild(el); } }
 
 
+if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
 const hint = document.getElementById('hint');
 const toggle = document.getElementById('toggle');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1616,9 +1622,9 @@ el.addEventListener('pointermove', e => {
 el.addEventListener('pointerleave', () => tip.classList.remove('show'));
 // trackpad: pinch zooms (Chrome sends pinch as ctrl+wheel, Safari as gesture events)
 window.addEventListener('wheel', e => {
-  if (e.target !== el) return;
+  if (e.target !== el || !(e.ctrlKey || e.metaKey)) return;        // plain scrolling passes through, so a page around the card still scrolls
   e.preventDefault(); userTookOver = true;
-  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, camera.zoom * Math.exp(-e.deltaY * 0.012));   // pinch
+  zoomAt(e.clientX, e.clientY, camera.zoom * Math.exp(-e.deltaY * 0.012));   // pinch
   // plain two-finger scrolling does nothing on purpose, so the view never slides around by accident
 }, { passive: false, capture: true });
 let gestureZoom = 1;
