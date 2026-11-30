@@ -118,7 +118,8 @@ scene.environmentIntensity = 0.5;
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 function fitCamera() {
   const aspect = innerWidth / innerHeight;
-  const viewH = Math.max(10.6, 14.8 / aspect);   // keeps the whole flat in frame on phones too
+  const W = document.body.classList.contains('embed') ? 16.6 : 14.8;   // a card is narrow: leave a margin either side
+  const viewH = Math.max(10.6, W / aspect);   // keeps the whole flat in frame on phones too
   camera.left = -viewH * aspect / 2; camera.right = viewH * aspect / 2;
   camera.top = viewH / 2; camera.bottom = -viewH / 2;
   camera.updateProjectionMatrix();
