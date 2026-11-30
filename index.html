@@ -101,7 +101,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const skyCanvas = document.createElement('canvas'); skyCanvas.width = 4; skyCanvas.height = 256;
 const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace;
-const SKY_DAY = ['#f3ebdf', '#e9dfd0', '#dccfbd'], SKY_NIGHT = ['#1c2046', '#2f2a5c', '#4a3668'];
+const SKY_DAY = document.body.classList.contains('embed') ? ['#fbf8f2', '#fbf8f2', '#fbf8f2'] : ['#f3ebdf', '#e9dfd0', '#dccfbd'], SKY_NIGHT = ['#1c2046', '#2f2a5c', '#4a3668'];
 function paintSky(k) {
   const g = skyCanvas.getContext('2d'), grad = g.createLinearGradient(0, 0, 0, 256);
   [0, 0.55, 1].forEach((stop, i) => grad.addColorStop(stop, '#' + new THREE.Color(SKY_DAY[i]).lerp(new THREE.Color(SKY_NIGHT[i]), k).getHexString()));
