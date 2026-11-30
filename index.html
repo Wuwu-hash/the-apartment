@@ -105,6 +105,7 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.localClippingEnabled = true;                            // lets the desk lamp's clamp be cut away
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
 document.body.appendChild(renderer.domElement);
@@ -656,10 +657,15 @@ function hangingPlanter(x, y, z, cord, wall, potColor = CREAM) {
   if (wall === 'back') add(room, RB(0.04, 0.04, 0.5, 0.012), WOOD_DARK, x, y + 0.02, z - 0.22);
   else add(room, RB(0.5, 0.04, 0.04, 0.012), WOOD_DARK, x - 0.22, y + 0.02, z);
   const p = G(room, x, y, z);
-  for (let i = 0; i < 3; i++) {
-    const a = i / 3 * Math.PI * 2;
-    const c = add(p, Cyl(0.006, 0.006, cord, 5), '#f3e8d8', Math.cos(a) * 0.065, -cord / 2, Math.sin(a) * 0.065);
-    c.rotation.set(Math.sin(a) * 0.13, 0, -Math.cos(a) * 0.13);
+  const rope = mat('#efe3cf', { roughness: 1 });
+  const ring = add(p, new THREE.TorusGeometry(0.03, 0.0055, 10, 28), rope, 0, 0.02, 0);   // looped over the rod
+  if (wall !== 'back') ring.rotation.y = Math.PI / 2;
+  const KNOT = -0.13, RIM = -cord - 0.015, R = 0.128;
+  add(p, Cyl(0.0065, 0.0065, -0.012 - KNOT, 8), rope, 0, (-0.012 + KNOT) / 2, 0);             // one cord down from the ring
+  add(p, Sph(0.016, 12, 10), rope, 0, KNOT, 0).scale.set(1, 1.25, 1);                          // the knot
+  for (let i = 0; i < 3; i++) {                                                                // three cords fanning out to the pot's rim
+    const a = i / 3 * Math.PI * 2 + 0.5;
+    add(p, tube([[0, KNOT, 0], [Math.cos(a) * R, RIM, Math.sin(a) * R]], 0.0055, 2), rope);
   }
   model('claypot', p, { y: -cord - 0.2, scale: 0.95, ry: x, center: true }); add(p, Cyl(0.145, 0.145, 0.014, 32), soilMat, 0, -cord - 0.03, 0);
   model('fern', p, { y: -cord - 0.01, ry: z * 3, scale: 0.2, center: true });
@@ -1214,8 +1220,16 @@ const lid = G(lap, 0, 0.012, -0.134); lid.rotation.x = -0.3;
 add(lid, RB(0.4, 0.275, 0.01, 0.008), alu, 0, 0.1375, -0.002); add(lid, RB(0.39, 0.26, 0.003, 0.008), blackGlass, 0, 0.142, 0.004);
 add(lid, Plane(0.36, 0.225), mat('#ffffff', { map: codeTex, emissive: '#ffffff', emissiveMap: codeTex, emissiveIntensity: 0.5 }), 0, 0.144, 0.0065);
 // desk lamp
-model('desklamp', room, { x: 1.08, y: 0.8, z: -3.66, ry: 2.7,   // far enough forward that the arm clears the wall
-  scale: 0.85, center: true, dye: { color: '#c9973f', test: (h, s, l) => s > 0.3 } });
+{ const lamp = model('desklamp', room, { x: 1.08, y: 0.8, z: -3.66, ry: 2.7,   // far enough forward that the arm clears the wall
+    scale: 0.85, center: true, dye: { color: '#c9973f', test: (h, s, l) => s > 0.3 } });
+  // it's a clamp lamp: cut the clamp away (everything under the first joint) and stand it on a weighted base instead
+  const cut = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.915);
+  if (lamp) lamp.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [cut]; o.material.clipShadows = true; } });
+  const enamel = new THREE.MeshPhysicalMaterial({ color: '#b8642e', roughness: 0.32, metalness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const LX = 1.065, LZ = -3.665;
+  add(room, lathe([[0, 0], [0.074, 0], [0.078, 0.004], [0.077, 0.014], [0.068, 0.021], [0.02, 0.026], [0.014, 0.03], [0, 0.03]], 48), enamel, LX, 0.8, LZ);   // round weighted base
+  add(room, Cyl(0.0105, 0.012, 0.12, 20), enamel, LX, 0.875, LZ);                                                                              // stem up to the joint
+  add(room, Cyl(0.015, 0.015, 0.012, 20), enamel, LX, 0.93, LZ); }                                                                             // collar under the joint
 const deskBulb = add(room, Sph(0.02, 8, 6), glow('#fff3dc', '#ffcf8a', 2.2), 0.8, 1.2, -3.6); deskBulb.visible = false;
 lampSwitch('Desk lamp', lampLight(room, 0.8, 1.15, -3.5, 4, 3.5), [0.95, 1.02, -3.76, 0.4, 0.5, 0.25], deskBulb);
 // sticky notes + pinboard
