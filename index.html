@@ -515,8 +515,15 @@ kFloor.rotation.x = -Math.PI / 2;
 
 add(room, new THREE.BoxGeometry(10.3, 3.2, 0.3), '#ecdccb', -0.15, 1.6, -4.15);     // back wall
 add(room, new THREE.BoxGeometry(0.3, 3.2, 8.0), '#e4d2bf', -5.15, 1.6, 0);          // left wall
-add(room, RB(10.5, 0.16, 0.44, 0.07), '#6d1b30', -0.2, 3.26, -4.15);                // wall caps
-add(room, RB(0.44, 0.16, 8.25, 0.07), '#6d1b30', -5.15, 3.26, -0.05);
+// wall caps: painted timber rails. Both are 0.44 wide and centred on their wall, so at the back corner they
+// share exactly the same square and neither pokes past the other; each overhangs its open end by 0.05.
+{ const capMat = (rot) => { const m = realTex('wood', rot ? 1 : 9, rot ? 9 : 1, true), n = realTex('wood_n', rot ? 1 : 9, rot ? 9 : 1);
+    if (rot) { m.rotation = n.rotation = Math.PI / 2; }
+    return new THREE.MeshPhysicalMaterial({ color: '#8c2740', map: m, normalMap: n, normalScale: nScale(0.45), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 }); };
+  const x0 = -5.37, x1 = 5.05, z0 = -4.37, z1 = 4.05;
+  const back = add(room, RB(x1 - x0, 0.16, 0.44, 0.07), capMat(false), (x0 + x1) / 2, 3.26, -4.15);
+  const left = add(room, RB(0.44, 0.16, z1 - z0, 0.07), capMat(true), -5.15, 3.26, (z0 + z1) / 2);
+  back.receiveShadow = left.receiveShadow = false; }        // they only ever see open sky; self-shadowing left a saw-tooth on the edge
 add(room, RB(10, 0.14, 0.04, 0.015), CREAM, 0, 0.07, -3.985);                        // skirting
 add(room, RB(0.04, 0.14, 8, 0.015), CREAM, -4.985, 0.07, 0);
 
