@@ -19,6 +19,8 @@
   }
   body.night .title { color: #f3e6ff; }
   body.night .toggle { background: rgba(40,34,60,0.7); color: #f3e6ff; }
+  body .wo-credit { color: #5c1628; transition: opacity .3s ease, color 1.2s ease; }
+  body.night .wo-credit { color: #f3e6ff; }
   .toggle {
     position: fixed; top: 20px; right: 24px; z-index: 2;
     border: 0; border-radius: 999px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
@@ -1757,5 +1759,6 @@ renderer.setAnimationLoop(() => {
 
 addEventListener('resize', () => { fitCamera(); renderer.setSize(innerWidth, innerHeight); });
 </script>
+  <script src="/credit.js" defer></script>
 </body>
 </html>
